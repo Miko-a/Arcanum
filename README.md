@@ -31,7 +31,27 @@ Jawaban bahasa alami (+ verifikasi anti-halusinasi)
 
 ---
 
-## Struktur Repositori
+## Struktur
+
+- `kbs_genshin_interaktif.py`: aplikasi interaktif utama.
+- `kbs_advisor/main.py`: CLI dan orchestration backend (`User -> Groq LLM -> KBS -> DB -> Groq LLM -> User`).
+- `kbs_advisor/src/`: knowledge representation, `paths.py`, rule engine, certainty factor, frame inheritance, schema validation, dan integrasi Groq.
+- `kbs_advisor/data/`: SQLite knowledge base (`kbs.db`) dan knowledge graph (`knowledge_graph.json`).
+- `kbs_advisor/tests/`: 24 unit test sistem (`unittest`).
+
+---
+
+## Menjalankan Aplikasi Interaktif Utama
+
+Dari direktori `Arcanum`:
+```bash
+python3 kbs_genshin_interaktif.py
+```
+*(Di Windows PowerShell: `python kbs_genshin_interaktif.py`)*
+
+---
+
+## Struktur Repositori Detail
 
 ```text
 Arcanum/

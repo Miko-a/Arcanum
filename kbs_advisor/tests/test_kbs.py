@@ -10,6 +10,7 @@ from pathlib import Path
 from src.certainty_factor import combine_cf
 from src.kb_builder import build_kb
 from src.llm_groq import _clean_json_text, verify_grounding
+from src.paths import AUDIT_DIR, DATABASE_PATH, KNOWLEDGE_GRAPH_PATH
 from src.rule_engine import KBSRuleEngine
 from src.schemas import ParsedQuery, UserConditions
 
@@ -20,20 +21,17 @@ class TestGenshinBuildKBS(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls._tmpdir = tempfile.TemporaryDirectory()
-        cls.project_root = Path(__file__).resolve().parents[1]
-        cls.audit_dir = cls.project_root.parent / "audit-10-characters-v0.2.5"
+        cls.audit_dir = AUDIT_DIR
         if cls.audit_dir.is_dir():
             cls.output_dir = Path(cls._tmpdir.name)
             cls.build_result = build_kb(cls.audit_dir, cls.output_dir)
             db_path = cls.output_dir / "kbs.db"
         else:
-            data_dir = cls.project_root / "data"
-            db_path = data_dir / "kbs.db"
-            kg_path = data_dir / "knowledge_graph.json"
-            kg = json.loads(kg_path.read_text(encoding="utf-8"))
+            db_path = DATABASE_PATH
+            kg = json.loads(KNOWLEDGE_GRAPH_PATH.read_text(encoding="utf-8"))
             cls.build_result = {
                 "db_path": str(db_path),
-                "kg_path": str(kg_path),
+                "kg_path": str(KNOWLEDGE_GRAPH_PATH),
                 "stats": kg["stats"],
             }
         cls.engine = KBSRuleEngine(db_path)

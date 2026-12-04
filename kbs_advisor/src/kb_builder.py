@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .frames import ARCHETYPE_REGISTRY, profile_to_archetype_id
+from .paths import AUDIT_DIR, DATA_DIR
 
 PAID_BP_WEAPONS = {
     "deathmatch",
@@ -469,10 +470,7 @@ def build_kb(audit_dir: Path, output_dir: Path) -> dict[str, Any]:
 
 
 def main() -> None:
-    project_root = Path(__file__).resolve().parents[1]
-    audit_dir = project_root.parent / "audit-10-characters-v0.2.5"
-    output_dir = project_root / "data"
-    result = build_kb(audit_dir, output_dir)
+    result = build_kb(AUDIT_DIR, DATA_DIR)
     print("Knowledge Base built successfully:")
     print(json.dumps(result, indent=2))
 

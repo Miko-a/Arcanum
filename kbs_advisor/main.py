@@ -10,6 +10,7 @@ from pathlib import Path
 
 from src.kb_builder import build_kb
 from src.llm_groq import DEFAULT_GROQ_MODEL, GroqAdvisorLLM, verify_grounding
+from src.paths import AUDIT_DIR, DATA_DIR, DATABASE_PATH
 from src.rule_engine import CHARACTER_ALIASES, KBSRuleEngine
 from src.schemas import InferenceResult, ParsedQuery, UserConditions
 
@@ -282,18 +283,13 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    project_root = Path(__file__).resolve().parent
-    audit_dir = project_root.parent / "audit-10-characters-v0.2.5"
-    data_dir = project_root / "data"
-    db_path = data_dir / "kbs.db"
-
-    if args.rebuild_kb or not db_path.is_file():
-        res = build_kb(audit_dir, data_dir)
+    if args.rebuild_kb or not DATABASE_PATH.is_file():
+        res = build_kb(AUDIT_DIR, DATA_DIR)
         print(f"[KB Ready] {res['stats']}")
         if args.rebuild_kb and not args.query:
             return
 
-    engine = KBSRuleEngine(db_path)
+    engine = KBSRuleEngine(DATABASE_PATH)
     llm = None if args.offline else GroqAdvisorLLM(model=args.model)
     include_stats = not args.no_stats
 
