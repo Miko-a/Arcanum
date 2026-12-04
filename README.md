@@ -71,53 +71,87 @@ Arcanum/
 
 ## Prasyarat
 
-- Python 3.10+
-- Dependensi Python: `requests`, `pydantic` (tidak perlu SDK tambahan)
-- API Key Groq (untuk mode LLM live)
-
-```bash
-pip install requests pydantic
-```
+- **Python 3.10+**
+- Dependensi Python: `requests`, `pydantic`
+- **Groq API Key** (hanya diperlukan untuk mode live LLM; mode `--offline` bisa jalan tanpa API key)
 
 ---
 
-## Cara Menggunakan
+## Cara Menjalankan di Windows (PowerShell)
 
-Masuk ke folder `kbs_advisor`:
-```bash
-cd kbs_advisor
+### 1. Clone Repositori
+```powershell
+git clone -b feat223 https://github.com/Miko-a/Arcanum.git
+cd Arcanum\kbs_advisor
 ```
 
-### 1. Menjalankan 24 Unit Test
+### 2. Install Dependensi
+```powershell
+pip install requests pydantic
+```
+
+### 3. Jalankan 24 Unit Test
+```powershell
+python -m unittest discover -s tests -v
+```
+
+### 4. Mode Offline (Tanpa API Key — Rule Engine Only)
+```powershell
+python main.py --offline --show-trace --query "kaeya bagus build untuk early game apa?"
+python main.py --offline --show-trace --query "arlechino bagus build vape apa?"
+python main.py --offline --show-trace --query "raiden bagus build apa?"
+```
+*(Tambahkan `--no-stats` jika ingin menampilkan **artefak + senjata saja** tanpa Main Stats & Stat Priority.)*
+
+### 5. Mode Live dengan Groq API (`qwen/qwen3.8-27b`)
+Set API key di **PowerShell**:
+```powershell
+$env:GROQ_API_KEY = "gsk_isi_api_key_groq_anda"
+```
+*(Jika memakai **Command Prompt / CMD**, gunakan: `set GROQ_API_KEY=gsk_isi_api_key_groq_anda`)*
+
+Lalu jalankan chatbot:
+```powershell
+# Single query dengan trace lengkap
+python main.py --show-trace --query "raiden bagus build untuk early game apa?"
+
+# Mode chatbot interaktif
+python main.py --show-trace
+```
+
+> **Catatan Windows:** Jika perintah `python` tidak dikenali, ganti `python` dengan `py` (mis. `py main.py --show-trace`).
+
+---
+
+## Cara Menjalankan di Linux / macOS
+
+### 1. Clone Repositori & Install Dependensi
+```bash
+git clone -b feat223 https://github.com/Miko-a/Arcanum.git
+cd Arcanum/kbs_advisor
+pip install requests pydantic
+```
+
+### 2. Jalankan 24 Unit Test
 ```bash
 python3 -m unittest discover -s tests -v
 ```
 
-### 2. Mode Offline (Tanpa API Key — Rule Engine Only)
+### 3. Mode Offline (Tanpa API Key)
 ```bash
-python3 main.py --offline --show-trace --query "kaeya bagus build untuk early game apa?"
-python3 main.py --offline --show-trace --query "arlechino bagus build vape apa?"
 python3 main.py --offline --show-trace --query "raiden bagus build apa?"
 ```
-Tambahkan `--no-stats` jika ingin menampilkan **artefak + senjata saja** tanpa Main Stats & Stat Priority.
 
-### 3. Mode Live dengan Groq API (`qwen/qwen3.8-27b`)
+### 4. Mode Live dengan Groq API (`qwen/qwen3.8-27b`)
 
-Set environment variable `GROQ_API_KEY`:
-- **Fish shell:**
-  ```fish
-  set -x GROQ_API_KEY "isi_api_key_groq_anda"
-  ```
-- **Bash / Zsh:**
-  ```bash
-  export GROQ_API_KEY="isi_api_key_groq_anda"
-  ```
+**Fish shell:**
+```fish
+set -x GROQ_API_KEY "gsk_isi_api_key_groq_anda"
+python3 main.py --show-trace
+```
 
-Lalu jalankan chatbot:
+**Bash / Zsh:**
 ```bash
-# Single query dengan trace lengkap
-python3 main.py --show-trace --query "raiden bagus build untuk early game apa?"
-
-# Mode chatbot interaktif
+export GROQ_API_KEY="gsk_isi_api_key_groq_anda"
 python3 main.py --show-trace
 ```
