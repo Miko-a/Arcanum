@@ -1,0 +1,3097 @@
+{
+  "schema_version": "1.0",
+  "sources": {
+    "catalog": "theBowja/genshin-db via genshin-db-api",
+    "guides": "Prydwen.gg"
+  },
+  "stats": {
+    "kb_characters": 10,
+    "catalog_characters": 124,
+    "catalog_artifacts": 63,
+    "catalog_weapons": 253,
+    "kg_nodes": 135,
+    "kg_triples": 236
+  },
+  "nodes": [
+    {
+      "id": "BaseBuildFrame",
+      "type": "RootFrame",
+      "label": "BaseBuildFrame"
+    },
+    {
+      "id": "MainDPSFrame",
+      "type": "ArchetypeFrame",
+      "label": "MainDPSFrame"
+    },
+    {
+      "id": "ReactionDPSFrame",
+      "type": "ArchetypeFrame",
+      "label": "ReactionDPSFrame"
+    },
+    {
+      "id": "SupportFrame",
+      "type": "ArchetypeFrame",
+      "label": "SupportFrame"
+    },
+    {
+      "id": "GeneralFrame",
+      "type": "ArchetypeFrame",
+      "label": "GeneralFrame"
+    },
+    {
+      "id": "Arlecchino",
+      "type": "Character",
+      "label": "Arlecchino"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/arlecchino",
+      "type": "Source",
+      "label": "Arlecchino Build and Guide"
+    },
+    {
+      "id": "Arlecchino:general",
+      "type": "BuildProfile",
+      "label": "Arlecchino (general)"
+    },
+    {
+      "id": "Fragment of Harmonic Whimsy",
+      "type": "ArtifactSet",
+      "label": "Fragment of Harmonic Whimsy"
+    },
+    {
+      "id": "Gladiator's Finale",
+      "type": "ArtifactSet",
+      "label": "Gladiator's Finale"
+    },
+    {
+      "id": "2PC Combinations",
+      "type": "ArtifactSet",
+      "label": "2PC Combinations"
+    },
+    {
+      "id": "condition:suboptimal_placeholder",
+      "type": "Condition",
+      "label": "suboptimal_placeholder"
+    },
+    {
+      "id": "Staff of the Scarlet Sands",
+      "type": "Weapon",
+      "label": "Staff of the Scarlet Sands"
+    },
+    {
+      "id": "Crimson Moon's Semblance",
+      "type": "Weapon",
+      "label": "Crimson Moon's Semblance"
+    },
+    {
+      "id": "Staff of Homa",
+      "type": "Weapon",
+      "label": "Staff of Homa"
+    },
+    {
+      "id": "Deathmatch",
+      "type": "Weapon",
+      "label": "Deathmatch"
+    },
+    {
+      "id": "Primordial Jade Winged-Spear",
+      "type": "Weapon",
+      "label": "Primordial Jade Winged-Spear"
+    },
+    {
+      "id": "Ballad of the Fjords",
+      "type": "Weapon",
+      "label": "Ballad of the Fjords"
+    },
+    {
+      "id": "Missive Windspear",
+      "type": "Weapon",
+      "label": "Missive Windspear"
+    },
+    {
+      "id": "White Tassel",
+      "type": "Weapon",
+      "label": "White Tassel"
+    },
+    {
+      "id": "Sacrificer's Staff",
+      "type": "Weapon",
+      "label": "Sacrificer's Staff"
+    },
+    {
+      "id": "Fractured Halo",
+      "type": "Weapon",
+      "label": "Fractured Halo"
+    },
+    {
+      "id": "Lumidouce Elegy",
+      "type": "Weapon",
+      "label": "Lumidouce Elegy"
+    },
+    {
+      "id": "Furina",
+      "type": "Character",
+      "label": "Furina"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/furina",
+      "type": "Source",
+      "label": "Furina Build and Guide"
+    },
+    {
+      "id": "Furina:general",
+      "type": "BuildProfile",
+      "label": "Furina (general)"
+    },
+    {
+      "id": "Golden Troupe",
+      "type": "ArtifactSet",
+      "label": "Golden Troupe"
+    },
+    {
+      "id": "Tenacity of the Millelith",
+      "type": "ArtifactSet",
+      "label": "Tenacity of the Millelith"
+    },
+    {
+      "id": "Favonius Sword",
+      "type": "Weapon",
+      "label": "Favonius Sword"
+    },
+    {
+      "id": "Splendor of Tranquil Waters",
+      "type": "Weapon",
+      "label": "Splendor of Tranquil Waters"
+    },
+    {
+      "id": "Key of Khaj-Nisut",
+      "type": "Weapon",
+      "label": "Key of Khaj-Nisut"
+    },
+    {
+      "id": "Freedom-Sworn",
+      "type": "Weapon",
+      "label": "Freedom-Sworn"
+    },
+    {
+      "id": "Serenity's Call",
+      "type": "Weapon",
+      "label": "Serenity's Call"
+    },
+    {
+      "id": "Gaming",
+      "type": "Character",
+      "label": "Gaming"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/gaming",
+      "type": "Source",
+      "label": "Gaming Build and Guide"
+    },
+    {
+      "id": "Gaming:general",
+      "type": "BuildProfile",
+      "label": "Gaming (general)"
+    },
+    {
+      "id": "Crimson Witch of Flames",
+      "type": "ArtifactSet",
+      "label": "Crimson Witch of Flames"
+    },
+    {
+      "id": "condition:vape_melt",
+      "type": "Condition",
+      "label": "vape_melt"
+    },
+    {
+      "id": "Long Night's Oath",
+      "type": "ArtifactSet",
+      "label": "Long Night's Oath"
+    },
+    {
+      "id": "condition:non_multiplicative",
+      "type": "Condition",
+      "label": "non_multiplicative"
+    },
+    {
+      "id": "Marechaussee Hunter",
+      "type": "ArtifactSet",
+      "label": "Marechaussee Hunter"
+    },
+    {
+      "id": "condition:c6_overcap",
+      "type": "Condition",
+      "label": "c6_overcap"
+    },
+    {
+      "id": "Gilded Dreams",
+      "type": "ArtifactSet",
+      "label": "Gilded Dreams"
+    },
+    {
+      "id": "Night of the Sky's Unveiling",
+      "type": "ArtifactSet",
+      "label": "Night of the Sky's Unveiling"
+    },
+    {
+      "id": "condition:lunar",
+      "type": "Condition",
+      "label": "lunar"
+    },
+    {
+      "id": "Unfinished Reverie",
+      "type": "ArtifactSet",
+      "label": "Unfinished Reverie"
+    },
+    {
+      "id": "condition:burning",
+      "type": "Condition",
+      "label": "burning"
+    },
+    {
+      "id": "Serpent Spine",
+      "type": "Weapon",
+      "label": "Serpent Spine"
+    },
+    {
+      "id": "Gest of the Mighty Wolf",
+      "type": "Weapon",
+      "label": "Gest of the Mighty Wolf"
+    },
+    {
+      "id": "Fruitful Hook",
+      "type": "Weapon",
+      "label": "Fruitful Hook"
+    },
+    {
+      "id": "Beacon of the Reed Sea",
+      "type": "Weapon",
+      "label": "Beacon of the Reed Sea"
+    },
+    {
+      "id": "Verdict",
+      "type": "Weapon",
+      "label": "Verdict"
+    },
+    {
+      "id": "Forged by the Golden Melody",
+      "type": "Weapon",
+      "label": "Forged by the Golden Melody"
+    },
+    {
+      "id": "Mailed Flower",
+      "type": "Weapon",
+      "label": "Mailed Flower"
+    },
+    {
+      "id": "Wolf's Gravestone",
+      "type": "Weapon",
+      "label": "Wolf's Gravestone"
+    },
+    {
+      "id": "Talking Stick",
+      "type": "Weapon",
+      "label": "Talking Stick"
+    },
+    {
+      "id": "Blade of Atonement",
+      "type": "Weapon",
+      "label": "Blade of Atonement"
+    },
+    {
+      "id": "Tidal Shadow",
+      "type": "Weapon",
+      "label": "Tidal Shadow"
+    },
+    {
+      "id": "Rainslasher",
+      "type": "Weapon",
+      "label": "Rainslasher"
+    },
+    {
+      "id": "Kinich",
+      "type": "Character",
+      "label": "Kinich"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/kinich",
+      "type": "Source",
+      "label": "Kinich Build and Guide"
+    },
+    {
+      "id": "Kinich:general",
+      "type": "BuildProfile",
+      "label": "Kinich (general)"
+    },
+    {
+      "id": "Obsidian Codex",
+      "type": "ArtifactSet",
+      "label": "Obsidian Codex"
+    },
+    {
+      "id": "Fang of the Mountain King",
+      "type": "Weapon",
+      "label": "Fang of the Mountain King"
+    },
+    {
+      "id": "A Thousand Blazing Suns",
+      "type": "Weapon",
+      "label": "A Thousand Blazing Suns"
+    },
+    {
+      "id": "A Teaspoon of Transcendence",
+      "type": "Weapon",
+      "label": "A Teaspoon of Transcendence"
+    },
+    {
+      "id": "Earth Shaker",
+      "type": "Weapon",
+      "label": "Earth Shaker"
+    },
+    {
+      "id": "Redhorn Stonethresher",
+      "type": "Weapon",
+      "label": "Redhorn Stonethresher"
+    },
+    {
+      "id": "Mavuika",
+      "type": "Character",
+      "label": "Mavuika"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/mavuika",
+      "type": "Source",
+      "label": "Mavuika Build and Guide"
+    },
+    {
+      "id": "Mavuika:main_dps",
+      "type": "BuildProfile",
+      "label": "Mavuika (main_dps)"
+    },
+    {
+      "id": "Mavuika:support",
+      "type": "BuildProfile",
+      "label": "Mavuika (support)"
+    },
+    {
+      "id": "Scroll of the Hero of Cinder City",
+      "type": "ArtifactSet",
+      "label": "Scroll of the Hero of Cinder City"
+    },
+    {
+      "id": "condition:deepwood_covered",
+      "type": "Condition",
+      "label": "deepwood_covered"
+    },
+    {
+      "id": "The Unforged",
+      "type": "Weapon",
+      "label": "The Unforged"
+    },
+    {
+      "id": "Mualani",
+      "type": "Character",
+      "label": "Mualani"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/mualani",
+      "type": "Source",
+      "label": "Mualani Build and Guide"
+    },
+    {
+      "id": "Mualani:general",
+      "type": "BuildProfile",
+      "label": "Mualani (general)"
+    },
+    {
+      "id": "Heart of Depth",
+      "type": "ArtifactSet",
+      "label": "Heart of Depth"
+    },
+    {
+      "id": "condition:sacrificial_jade",
+      "type": "Condition",
+      "label": "sacrificial_jade"
+    },
+    {
+      "id": "2PC Hydro / HP% / EM Combinations",
+      "type": "ArtifactSet",
+      "label": "2PC Hydro / HP% / EM Combinations"
+    },
+    {
+      "id": "Surf's Up",
+      "type": "Weapon",
+      "label": "Surf's Up"
+    },
+    {
+      "id": "Sacrificial Jade",
+      "type": "Weapon",
+      "label": "Sacrificial Jade"
+    },
+    {
+      "id": "Reliquary of Truth",
+      "type": "Weapon",
+      "label": "Reliquary of Truth"
+    },
+    {
+      "id": "Waveriding Whirl",
+      "type": "Weapon",
+      "label": "Waveriding Whirl"
+    },
+    {
+      "id": "Tome of the Eternal Flow",
+      "type": "Weapon",
+      "label": "Tome of the Eternal Flow"
+    },
+    {
+      "id": "The Widsith",
+      "type": "Weapon",
+      "label": "The Widsith"
+    },
+    {
+      "id": "A Thousand Floating Dreams",
+      "type": "Weapon",
+      "label": "A Thousand Floating Dreams"
+    },
+    {
+      "id": "Hymn of the Maelstrom",
+      "type": "Weapon",
+      "label": "Hymn of the Maelstrom"
+    },
+    {
+      "id": "Ring of Yaxche",
+      "type": "Weapon",
+      "label": "Ring of Yaxche"
+    },
+    {
+      "id": "Starcaller's Watch",
+      "type": "Weapon",
+      "label": "Starcaller's Watch"
+    },
+    {
+      "id": "Blackcliff Agate",
+      "type": "Weapon",
+      "label": "Blackcliff Agate"
+    },
+    {
+      "id": "Nahida",
+      "type": "Character",
+      "label": "Nahida"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/nahida",
+      "type": "Source",
+      "label": "Nahida Build and Guide"
+    },
+    {
+      "id": "Nahida:general",
+      "type": "BuildProfile",
+      "label": "Nahida (general)"
+    },
+    {
+      "id": "Deepwood Memories",
+      "type": "ArtifactSet",
+      "label": "Deepwood Memories"
+    },
+    {
+      "id": "Instructor",
+      "type": "ArtifactSet",
+      "label": "Instructor"
+    },
+    {
+      "id": "Sacrificial Fragments",
+      "type": "Weapon",
+      "label": "Sacrificial Fragments"
+    },
+    {
+      "id": "Favonius Codex",
+      "type": "Weapon",
+      "label": "Favonius Codex"
+    },
+    {
+      "id": "Wandering Evenstar",
+      "type": "Weapon",
+      "label": "Wandering Evenstar"
+    },
+    {
+      "id": "Magic Guide",
+      "type": "Weapon",
+      "label": "Magic Guide"
+    },
+    {
+      "id": "Neuvillette",
+      "type": "Character",
+      "label": "Neuvillette"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/neuvillette",
+      "type": "Source",
+      "label": "Neuvillette Build and Guide"
+    },
+    {
+      "id": "Neuvillette:general",
+      "type": "BuildProfile",
+      "label": "Neuvillette (general)"
+    },
+    {
+      "id": "2PC HP% Combinations",
+      "type": "ArtifactSet",
+      "label": "2PC HP% Combinations"
+    },
+    {
+      "id": "Lost Prayer to the Sacred Winds",
+      "type": "Weapon",
+      "label": "Lost Prayer to the Sacred Winds"
+    },
+    {
+      "id": "Ash-Graven Drinking Horn",
+      "type": "Weapon",
+      "label": "Ash-Graven Drinking Horn"
+    },
+    {
+      "id": "Prototype Amber",
+      "type": "Weapon",
+      "label": "Prototype Amber"
+    },
+    {
+      "id": "Raiden Shogun",
+      "type": "Character",
+      "label": "Raiden Shogun"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/raiden-shogun",
+      "type": "Source",
+      "label": "Raiden Shogun Build and Guide"
+    },
+    {
+      "id": "Raiden Shogun:main_dps",
+      "type": "BuildProfile",
+      "label": "Raiden Shogun (main_dps)"
+    },
+    {
+      "id": "Emblem of Severed Fate",
+      "type": "ArtifactSet",
+      "label": "Emblem of Severed Fate"
+    },
+    {
+      "id": "condition:aggravate",
+      "type": "Condition",
+      "label": "aggravate"
+    },
+    {
+      "id": "condition:hyperbloom",
+      "type": "Condition",
+      "label": "hyperbloom"
+    },
+    {
+      "id": "A Day Carved From Rising Winds",
+      "type": "ArtifactSet",
+      "label": "A Day Carved From Rising Winds"
+    },
+    {
+      "id": "Raiden Shogun:reaction_dps",
+      "type": "BuildProfile",
+      "label": "Raiden Shogun (reaction_dps)"
+    },
+    {
+      "id": "Flower of Paradise Lost",
+      "type": "ArtifactSet",
+      "label": "Flower of Paradise Lost"
+    },
+    {
+      "id": "Silken Moon's Serenade",
+      "type": "ArtifactSet",
+      "label": "Silken Moon's Serenade"
+    },
+    {
+      "id": "condition:sole_electro",
+      "type": "Condition",
+      "label": "sole_electro"
+    },
+    {
+      "id": "2PC EM Combinations",
+      "type": "ArtifactSet",
+      "label": "2PC EM Combinations"
+    },
+    {
+      "id": "Engulfing Lightning",
+      "type": "Weapon",
+      "label": "Engulfing Lightning"
+    },
+    {
+      "id": "Skyward Spine",
+      "type": "Weapon",
+      "label": "Skyward Spine"
+    },
+    {
+      "id": "\"The Catch\"",
+      "type": "Weapon",
+      "label": "\"The Catch\""
+    },
+    {
+      "id": "Favonius Lance",
+      "type": "Weapon",
+      "label": "Favonius Lance"
+    },
+    {
+      "id": "Yae Miko",
+      "type": "Character",
+      "label": "Yae Miko"
+    },
+    {
+      "id": "https://www.prydwen.gg/genshin-impact/characters/yae-miko",
+      "type": "Source",
+      "label": "Yae Miko Build and Guide"
+    },
+    {
+      "id": "Yae Miko:general",
+      "type": "BuildProfile",
+      "label": "Yae Miko (general)"
+    },
+    {
+      "id": "Disenchantment in Deep Shadow",
+      "type": "ArtifactSet",
+      "label": "Disenchantment in Deep Shadow"
+    },
+    {
+      "id": "Heart of the Furnace",
+      "type": "ArtifactSet",
+      "label": "Heart of the Furnace"
+    },
+    {
+      "id": "Kagura's Verity",
+      "type": "Weapon",
+      "label": "Kagura's Verity"
+    },
+    {
+      "id": "Vivid Notions",
+      "type": "Weapon",
+      "label": "Vivid Notions"
+    },
+    {
+      "id": "Cashflow Supervision",
+      "type": "Weapon",
+      "label": "Cashflow Supervision"
+    },
+    {
+      "id": "Echoes of the Heart",
+      "type": "Weapon",
+      "label": "Echoes of the Heart"
+    },
+    {
+      "id": "Skyward Atlas",
+      "type": "Weapon",
+      "label": "Skyward Atlas"
+    },
+    {
+      "id": "Clash of Kings",
+      "type": "Weapon",
+      "label": "Clash of Kings"
+    }
+  ],
+  "triples": [
+    {
+      "subject": "MainDPSFrame",
+      "predicate": "inheritsFrom",
+      "object": "BaseBuildFrame",
+      "metadata": {
+        "frame_type": "ArchetypeFrame"
+      }
+    },
+    {
+      "subject": "ReactionDPSFrame",
+      "predicate": "inheritsFrom",
+      "object": "BaseBuildFrame",
+      "metadata": {
+        "frame_type": "ArchetypeFrame"
+      }
+    },
+    {
+      "subject": "SupportFrame",
+      "predicate": "inheritsFrom",
+      "object": "BaseBuildFrame",
+      "metadata": {
+        "frame_type": "ArchetypeFrame"
+      }
+    },
+    {
+      "subject": "GeneralFrame",
+      "predicate": "inheritsFrom",
+      "object": "BaseBuildFrame",
+      "metadata": {
+        "frame_type": "ArchetypeFrame"
+      }
+    },
+    {
+      "subject": "Arlecchino",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Arlecchino",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/arlecchino",
+      "metadata": {
+        "last_updated": "August 20, 2026"
+      }
+    },
+    {
+      "subject": "Arlecchino",
+      "predicate": "hasBuildProfile",
+      "object": "Arlecchino:general",
+      "metadata": {
+        "source_label": "general"
+      }
+    },
+    {
+      "subject": "Arlecchino:general",
+      "predicate": "inheritsFrom",
+      "object": "GeneralFrame",
+      "metadata": {
+        "character": "Arlecchino"
+      }
+    },
+    {
+      "subject": "Fragment of Harmonic Whimsy",
+      "predicate": "recommended_primary_for",
+      "object": "Arlecchino:general",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Gladiator's Finale",
+      "predicate": "recommended_alternative_for",
+      "object": "Arlecchino:general",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "2PC Combinations",
+      "predicate": "recommended_placeholder_for",
+      "object": "Arlecchino:general",
+      "metadata": {
+        "rank": 3,
+        "catalog_match": false
+      }
+    },
+    {
+      "subject": "2PC Combinations",
+      "predicate": "requiresCondition",
+      "object": "condition:suboptimal_placeholder",
+      "metadata": {
+        "character": "Arlecchino",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Staff of the Scarlet Sands",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Crimson Moon's Semblance",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 2,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Staff of Homa",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Deathmatch",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 4,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Primordial Jade Winged-Spear",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Ballad of the Fjords",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 6,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Deathmatch",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 7,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Ballad of the Fjords",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 8,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Missive Windspear",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 9,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "White Tassel",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 10,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Sacrificer's Staff",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Vape",
+        "rank": 11,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Crimson Moon's Semblance",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Primordial Jade Winged-Spear",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 2,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Deathmatch",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 3,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Staff of Homa",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 4,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Fractured Halo",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Lumidouce Elegy",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 6,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Deathmatch",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 7,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Ballad of the Fjords",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 8,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "White Tassel",
+      "predicate": "recommendedWeaponFor",
+      "object": "Arlecchino",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 9,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Furina",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Furina",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/furina",
+      "metadata": {
+        "last_updated": "September 25, 2026"
+      }
+    },
+    {
+      "subject": "Furina",
+      "predicate": "hasBuildProfile",
+      "object": "Furina:general",
+      "metadata": {
+        "source_label": "general"
+      }
+    },
+    {
+      "subject": "Furina:general",
+      "predicate": "inheritsFrom",
+      "object": "GeneralFrame",
+      "metadata": {
+        "character": "Furina"
+      }
+    },
+    {
+      "subject": "Golden Troupe",
+      "predicate": "recommended_primary_for",
+      "object": "Furina:general",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Tenacity of the Millelith",
+      "predicate": "recommended_alternative_for",
+      "object": "Furina:general",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Favonius Sword",
+      "predicate": "recommendedWeaponFor",
+      "object": "Furina",
+      "metadata": {
+        "team_view": "General",
+        "rank": 1,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Splendor of Tranquil Waters",
+      "predicate": "recommendedWeaponFor",
+      "object": "Furina",
+      "metadata": {
+        "team_view": "General",
+        "rank": 2,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Key of Khaj-Nisut",
+      "predicate": "recommendedWeaponFor",
+      "object": "Furina",
+      "metadata": {
+        "team_view": "General",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Freedom-Sworn",
+      "predicate": "recommendedWeaponFor",
+      "object": "Furina",
+      "metadata": {
+        "team_view": "General",
+        "rank": 4,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Serenity's Call",
+      "predicate": "recommendedWeaponFor",
+      "object": "Furina",
+      "metadata": {
+        "team_view": "General",
+        "rank": 5,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Gaming",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Gaming",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/gaming",
+      "metadata": {
+        "last_updated": "October 30, 2026"
+      }
+    },
+    {
+      "subject": "Gaming",
+      "predicate": "hasBuildProfile",
+      "object": "Gaming:general",
+      "metadata": {
+        "source_label": "general"
+      }
+    },
+    {
+      "subject": "Gaming:general",
+      "predicate": "inheritsFrom",
+      "object": "GeneralFrame",
+      "metadata": {
+        "character": "Gaming"
+      }
+    },
+    {
+      "subject": "Crimson Witch of Flames",
+      "predicate": "recommended_primary_for",
+      "object": "Gaming:general",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Crimson Witch of Flames",
+      "predicate": "requiresCondition",
+      "object": "condition:vape_melt",
+      "metadata": {
+        "character": "Gaming",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Long Night's Oath",
+      "predicate": "recommended_alternative_for",
+      "object": "Gaming:general",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Long Night's Oath",
+      "predicate": "requiresCondition",
+      "object": "condition:non_multiplicative",
+      "metadata": {
+        "character": "Gaming",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Marechaussee Hunter",
+      "predicate": "recommended_alternative_for",
+      "object": "Gaming:general",
+      "metadata": {
+        "rank": 3,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Marechaussee Hunter",
+      "predicate": "requiresCondition",
+      "object": "condition:c6_overcap",
+      "metadata": {
+        "character": "Gaming",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Gilded Dreams",
+      "predicate": "recommended_alternative_for",
+      "object": "Gaming:general",
+      "metadata": {
+        "rank": 4,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Night of the Sky's Unveiling",
+      "predicate": "recommended_alternative_for",
+      "object": "Gaming:general",
+      "metadata": {
+        "rank": 5,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Night of the Sky's Unveiling",
+      "predicate": "requiresCondition",
+      "object": "condition:lunar",
+      "metadata": {
+        "character": "Gaming",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Unfinished Reverie",
+      "predicate": "recommended_alternative_for",
+      "object": "Gaming:general",
+      "metadata": {
+        "rank": 6,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Unfinished Reverie",
+      "predicate": "requiresCondition",
+      "object": "condition:burning",
+      "metadata": {
+        "character": "Gaming",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 1,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Gest of the Mighty Wolf",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 2,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Fruitful Hook",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 3,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 4,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Beacon of the Reed Sea",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 6,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Verdict",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 7,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Forged by the Golden Melody",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 8,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Fruitful Hook",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 9,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Mailed Flower",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 10,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Wolf's Gravestone",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 11,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Talking Stick",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 12,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Blade of Atonement",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 13,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Tidal Shadow",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 14,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Rainslasher",
+      "predicate": "recommendedWeaponFor",
+      "object": "Gaming",
+      "metadata": {
+        "team_view": "General",
+        "rank": 15,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Kinich",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Kinich",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/kinich",
+      "metadata": {
+        "last_updated": "September 24, 2026"
+      }
+    },
+    {
+      "subject": "Kinich",
+      "predicate": "hasBuildProfile",
+      "object": "Kinich:general",
+      "metadata": {
+        "source_label": "general"
+      }
+    },
+    {
+      "subject": "Kinich:general",
+      "predicate": "inheritsFrom",
+      "object": "GeneralFrame",
+      "metadata": {
+        "character": "Kinich"
+      }
+    },
+    {
+      "subject": "Obsidian Codex",
+      "predicate": "recommended_primary_for",
+      "object": "Kinich:general",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Unfinished Reverie",
+      "predicate": "recommended_alternative_for",
+      "object": "Kinich:general",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Fang of the Mountain King",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 2,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "A Thousand Blazing Suns",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 4,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "A Teaspoon of Transcendence",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Verdict",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 6,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Beacon of the Reed Sea",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 7,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Earth Shaker",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 8,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Wolf's Gravestone",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 9,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Tidal Shadow",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 10,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Redhorn Stonethresher",
+      "predicate": "recommendedWeaponFor",
+      "object": "Kinich",
+      "metadata": {
+        "team_view": "General",
+        "rank": 11,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Mavuika",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Mavuika",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/mavuika",
+      "metadata": {
+        "last_updated": "August 12, 2026"
+      }
+    },
+    {
+      "subject": "Mavuika",
+      "predicate": "hasBuildProfile",
+      "object": "Mavuika:main_dps",
+      "metadata": {
+        "source_label": "Main DPS"
+      }
+    },
+    {
+      "subject": "Mavuika:main_dps",
+      "predicate": "inheritsFrom",
+      "object": "MainDPSFrame",
+      "metadata": {
+        "character": "Mavuika"
+      }
+    },
+    {
+      "subject": "Obsidian Codex",
+      "predicate": "recommended_primary_for",
+      "object": "Mavuika:main_dps",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Mavuika",
+      "predicate": "hasBuildProfile",
+      "object": "Mavuika:support",
+      "metadata": {
+        "source_label": "Support"
+      }
+    },
+    {
+      "subject": "Mavuika:support",
+      "predicate": "inheritsFrom",
+      "object": "SupportFrame",
+      "metadata": {
+        "character": "Mavuika"
+      }
+    },
+    {
+      "subject": "Obsidian Codex",
+      "predicate": "recommended_primary_for",
+      "object": "Mavuika:support",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Scroll of the Hero of Cinder City",
+      "predicate": "recommended_alternative_for",
+      "object": "Mavuika:support",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Scroll of the Hero of Cinder City",
+      "predicate": "requiresCondition",
+      "object": "condition:deepwood_covered",
+      "metadata": {
+        "character": "Mavuika",
+        "profile": "support"
+      }
+    },
+    {
+      "subject": "A Thousand Blazing Suns",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Melt",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Melt",
+        "rank": 2,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Verdict",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Melt",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Beacon of the Reed Sea",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Melt",
+        "rank": 4,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Melt",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "The Unforged",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Melt",
+        "rank": 6,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Tidal Shadow",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Melt",
+        "rank": 7,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "A Thousand Blazing Suns",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Verdict",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 2,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 3,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Beacon of the Reed Sea",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 4,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Serpent Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "The Unforged",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 6,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Tidal Shadow",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mavuika",
+      "metadata": {
+        "team_view": "Overload",
+        "rank": 7,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Mualani",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Mualani",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/mualani",
+      "metadata": {
+        "last_updated": "November 14, 2026"
+      }
+    },
+    {
+      "subject": "Mualani",
+      "predicate": "hasBuildProfile",
+      "object": "Mualani:general",
+      "metadata": {
+        "source_label": "general"
+      }
+    },
+    {
+      "subject": "Mualani:general",
+      "predicate": "inheritsFrom",
+      "object": "GeneralFrame",
+      "metadata": {
+        "character": "Mualani"
+      }
+    },
+    {
+      "subject": "Obsidian Codex",
+      "predicate": "recommended_primary_for",
+      "object": "Mualani:general",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Heart of Depth",
+      "predicate": "recommended_alternative_for",
+      "object": "Mualani:general",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Heart of Depth",
+      "predicate": "requiresCondition",
+      "object": "condition:sacrificial_jade",
+      "metadata": {
+        "character": "Mualani",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Heart of Depth",
+      "predicate": "requiresCondition",
+      "object": "condition:suboptimal_placeholder",
+      "metadata": {
+        "character": "Mualani",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "2PC Hydro / HP% / EM Combinations",
+      "predicate": "recommended_placeholder_for",
+      "object": "Mualani:general",
+      "metadata": {
+        "rank": 3,
+        "catalog_match": false
+      }
+    },
+    {
+      "subject": "2PC Hydro / HP% / EM Combinations",
+      "predicate": "requiresCondition",
+      "object": "condition:suboptimal_placeholder",
+      "metadata": {
+        "character": "Mualani",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Surf's Up",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Sacrificial Jade",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 2,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Reliquary of Truth",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Waveriding Whirl",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 4,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Tome of the Eternal Flow",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Sacrificial Jade",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 6,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "The Widsith",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 7,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "A Thousand Floating Dreams",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 8,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Hymn of the Maelstrom",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 9,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "The Widsith",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 10,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Ring of Yaxche",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 11,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Starcaller's Watch",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 12,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Ring of Yaxche",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 13,
+        "refinement": 1,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Waveriding Whirl",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 14,
+        "refinement": 1,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Blackcliff Agate",
+      "predicate": "recommendedWeaponFor",
+      "object": "Mualani",
+      "metadata": {
+        "team_view": "General",
+        "rank": 15,
+        "refinement": 1,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Nahida",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Nahida",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/nahida",
+      "metadata": {
+        "last_updated": "October 25, 2026"
+      }
+    },
+    {
+      "subject": "Nahida",
+      "predicate": "hasBuildProfile",
+      "object": "Nahida:general",
+      "metadata": {
+        "source_label": "general"
+      }
+    },
+    {
+      "subject": "Nahida:general",
+      "predicate": "inheritsFrom",
+      "object": "GeneralFrame",
+      "metadata": {
+        "character": "Nahida"
+      }
+    },
+    {
+      "subject": "Deepwood Memories",
+      "predicate": "recommended_primary_for",
+      "object": "Nahida:general",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Instructor",
+      "predicate": "recommended_alternative_for",
+      "object": "Nahida:general",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Instructor",
+      "predicate": "requiresCondition",
+      "object": "condition:deepwood_covered",
+      "metadata": {
+        "character": "Nahida",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "A Thousand Floating Dreams",
+      "predicate": "recommendedWeaponFor",
+      "object": "Nahida",
+      "metadata": {
+        "team_view": "General",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Sacrificial Fragments",
+      "predicate": "recommendedWeaponFor",
+      "object": "Nahida",
+      "metadata": {
+        "team_view": "General",
+        "rank": 2,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Favonius Codex",
+      "predicate": "recommendedWeaponFor",
+      "object": "Nahida",
+      "metadata": {
+        "team_view": "General",
+        "rank": 3,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Wandering Evenstar",
+      "predicate": "recommendedWeaponFor",
+      "object": "Nahida",
+      "metadata": {
+        "team_view": "General",
+        "rank": 4,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Magic Guide",
+      "predicate": "recommendedWeaponFor",
+      "object": "Nahida",
+      "metadata": {
+        "team_view": "General",
+        "rank": 5,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Neuvillette",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Neuvillette",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/neuvillette",
+      "metadata": {
+        "last_updated": "September 25, 2026"
+      }
+    },
+    {
+      "subject": "Neuvillette",
+      "predicate": "hasBuildProfile",
+      "object": "Neuvillette:general",
+      "metadata": {
+        "source_label": "general"
+      }
+    },
+    {
+      "subject": "Neuvillette:general",
+      "predicate": "inheritsFrom",
+      "object": "GeneralFrame",
+      "metadata": {
+        "character": "Neuvillette"
+      }
+    },
+    {
+      "subject": "Marechaussee Hunter",
+      "predicate": "recommended_primary_for",
+      "object": "Neuvillette:general",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "2PC HP% Combinations",
+      "predicate": "recommended_placeholder_for",
+      "object": "Neuvillette:general",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": false
+      }
+    },
+    {
+      "subject": "2PC HP% Combinations",
+      "predicate": "requiresCondition",
+      "object": "condition:suboptimal_placeholder",
+      "metadata": {
+        "character": "Neuvillette",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Night of the Sky's Unveiling",
+      "predicate": "recommended_alternative_for",
+      "object": "Neuvillette:general",
+      "metadata": {
+        "rank": 3,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Night of the Sky's Unveiling",
+      "predicate": "requiresCondition",
+      "object": "condition:lunar",
+      "metadata": {
+        "character": "Neuvillette",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Tome of the Eternal Flow",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Sacrificial Jade",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 2,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Sacrificial Jade",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Surf's Up",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 4,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Reliquary of Truth",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Lost Prayer to the Sacred Winds",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 6,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Ash-Graven Drinking Horn",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 7,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Prototype Amber",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 8,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Blackcliff Agate",
+      "predicate": "recommendedWeaponFor",
+      "object": "Neuvillette",
+      "metadata": {
+        "team_view": "General",
+        "rank": 9,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Raiden Shogun",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Raiden Shogun",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/raiden-shogun",
+      "metadata": {
+        "last_updated": "October 25, 2026"
+      }
+    },
+    {
+      "subject": "Raiden Shogun",
+      "predicate": "hasBuildProfile",
+      "object": "Raiden Shogun:main_dps",
+      "metadata": {
+        "source_label": "Main DPS"
+      }
+    },
+    {
+      "subject": "Raiden Shogun:main_dps",
+      "predicate": "inheritsFrom",
+      "object": "MainDPSFrame",
+      "metadata": {
+        "character": "Raiden Shogun"
+      }
+    },
+    {
+      "subject": "Emblem of Severed Fate",
+      "predicate": "recommended_primary_for",
+      "object": "Raiden Shogun:main_dps",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Night of the Sky's Unveiling",
+      "predicate": "recommended_alternative_for",
+      "object": "Raiden Shogun:main_dps",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Night of the Sky's Unveiling",
+      "predicate": "requiresCondition",
+      "object": "condition:lunar",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "main_dps"
+      }
+    },
+    {
+      "subject": "Gilded Dreams",
+      "predicate": "recommended_alternative_for",
+      "object": "Raiden Shogun:main_dps",
+      "metadata": {
+        "rank": 3,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Gilded Dreams",
+      "predicate": "requiresCondition",
+      "object": "condition:aggravate",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "main_dps"
+      }
+    },
+    {
+      "subject": "Gilded Dreams",
+      "predicate": "requiresCondition",
+      "object": "condition:hyperbloom",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "main_dps"
+      }
+    },
+    {
+      "subject": "A Day Carved From Rising Winds",
+      "predicate": "recommended_alternative_for",
+      "object": "Raiden Shogun:main_dps",
+      "metadata": {
+        "rank": 4,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Raiden Shogun",
+      "predicate": "hasBuildProfile",
+      "object": "Raiden Shogun:reaction_dps",
+      "metadata": {
+        "source_label": "Reaction DPS"
+      }
+    },
+    {
+      "subject": "Raiden Shogun:reaction_dps",
+      "predicate": "inheritsFrom",
+      "object": "ReactionDPSFrame",
+      "metadata": {
+        "character": "Raiden Shogun"
+      }
+    },
+    {
+      "subject": "Flower of Paradise Lost",
+      "predicate": "recommended_primary_for",
+      "object": "Raiden Shogun:reaction_dps",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Flower of Paradise Lost",
+      "predicate": "requiresCondition",
+      "object": "condition:deepwood_covered",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "reaction_dps"
+      }
+    },
+    {
+      "subject": "Flower of Paradise Lost",
+      "predicate": "requiresCondition",
+      "object": "condition:hyperbloom",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "reaction_dps"
+      }
+    },
+    {
+      "subject": "Deepwood Memories",
+      "predicate": "recommended_alternative_for",
+      "object": "Raiden Shogun:reaction_dps",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Deepwood Memories",
+      "predicate": "requiresCondition",
+      "object": "condition:deepwood_covered",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "reaction_dps"
+      }
+    },
+    {
+      "subject": "Silken Moon's Serenade",
+      "predicate": "recommended_alternative_for",
+      "object": "Raiden Shogun:reaction_dps",
+      "metadata": {
+        "rank": 3,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Silken Moon's Serenade",
+      "predicate": "requiresCondition",
+      "object": "condition:lunar",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "reaction_dps"
+      }
+    },
+    {
+      "subject": "Gilded Dreams",
+      "predicate": "recommended_alternative_for",
+      "object": "Raiden Shogun:reaction_dps",
+      "metadata": {
+        "rank": 4,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Gilded Dreams",
+      "predicate": "requiresCondition",
+      "object": "condition:sole_electro",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "reaction_dps"
+      }
+    },
+    {
+      "subject": "2PC EM Combinations",
+      "predicate": "recommended_placeholder_for",
+      "object": "Raiden Shogun:reaction_dps",
+      "metadata": {
+        "rank": 5,
+        "catalog_match": false
+      }
+    },
+    {
+      "subject": "2PC EM Combinations",
+      "predicate": "requiresCondition",
+      "object": "condition:suboptimal_placeholder",
+      "metadata": {
+        "character": "Raiden Shogun",
+        "profile": "reaction_dps"
+      }
+    },
+    {
+      "subject": "Engulfing Lightning",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Fractured Halo",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 2,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Staff of Homa",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Deathmatch",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 4,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Staff of the Scarlet Sands",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Primordial Jade Winged-Spear",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 6,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Skyward Spine",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 7,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Deathmatch",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 8,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "\"The Catch\"",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 9,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Favonius Lance",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Durincole Team",
+        "rank": 10,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Engulfing Lightning",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Lunar Team",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Staff of Homa",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Lunar Team",
+        "rank": 2,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Deathmatch",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Lunar Team",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Favonius Lance",
+      "predicate": "recommendedWeaponFor",
+      "object": "Raiden Shogun",
+      "metadata": {
+        "team_view": "Lunar Team",
+        "rank": 4,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Yae Miko",
+      "predicate": "validatedInCatalog",
+      "object": "GenshinDB",
+      "metadata": {
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Yae Miko",
+      "predicate": "hasSource",
+      "object": "https://www.prydwen.gg/genshin-impact/characters/yae-miko",
+      "metadata": {
+        "last_updated": "September 25, 2026"
+      }
+    },
+    {
+      "subject": "Yae Miko",
+      "predicate": "hasBuildProfile",
+      "object": "Yae Miko:general",
+      "metadata": {
+        "source_label": "general"
+      }
+    },
+    {
+      "subject": "Yae Miko:general",
+      "predicate": "inheritsFrom",
+      "object": "GeneralFrame",
+      "metadata": {
+        "character": "Yae Miko"
+      }
+    },
+    {
+      "subject": "Disenchantment in Deep Shadow",
+      "predicate": "recommended_primary_for",
+      "object": "Yae Miko:general",
+      "metadata": {
+        "rank": 1,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Gilded Dreams",
+      "predicate": "recommended_alternative_for",
+      "object": "Yae Miko:general",
+      "metadata": {
+        "rank": 2,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Heart of the Furnace",
+      "predicate": "recommended_alternative_for",
+      "object": "Yae Miko:general",
+      "metadata": {
+        "rank": 3,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Heart of the Furnace",
+      "predicate": "requiresCondition",
+      "object": "condition:deepwood_covered",
+      "metadata": {
+        "character": "Yae Miko",
+        "profile": "general"
+      }
+    },
+    {
+      "subject": "Golden Troupe",
+      "predicate": "recommended_alternative_for",
+      "object": "Yae Miko:general",
+      "metadata": {
+        "rank": 4,
+        "catalog_match": true
+      }
+    },
+    {
+      "subject": "Kagura's Verity",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 1,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Reliquary of Truth",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 2,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Vivid Notions",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 3,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Cashflow Supervision",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 4,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "A Thousand Floating Dreams",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 5,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Echoes of the Heart",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 6,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Lost Prayer to the Sacred Winds",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 7,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Skyward Atlas",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 8,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Clash of Kings",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 9,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "The Widsith",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 10,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Echoes of the Heart",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 11,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Echoes of the Heart",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 12,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Wandering Evenstar",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 13,
+        "refinement": 5,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Sacrificial Jade",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 14,
+        "refinement": 5,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Clash of Kings",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 15,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "The Widsith",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 16,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Echoes of the Heart",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 17,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Sacrificial Jade",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 18,
+        "refinement": 1,
+        "budget_friendly": false
+      }
+    },
+    {
+      "subject": "Wandering Evenstar",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 19,
+        "refinement": 1,
+        "budget_friendly": true
+      }
+    },
+    {
+      "subject": "Blackcliff Agate",
+      "predicate": "recommendedWeaponFor",
+      "object": "Yae Miko",
+      "metadata": {
+        "team_view": "General",
+        "rank": 20,
+        "refinement": 1,
+        "budget_friendly": true
+      }
+    }
+  ],
+  "frames": [
+    {
+      "frame_id": "BaseBuildFrame",
+      "frame_type": "RootFrame",
+      "parent": null,
+      "slots": {
+        "equipment_scope": [
+          "artifact",
+          "weapon"
+        ],
+        "requires_source_attribution": true,
+        "allow_llm_invention": false
+      }
+    },
+    {
+      "frame_id": "MainDPSFrame",
+      "frame_type": "ArchetypeFrame",
+      "parent": "BaseBuildFrame",
+      "slots": {
+        "role_label": "Main DPS (On-Field Damage Dealer)",
+        "gameplay_focus": "Memaksimalkan personal damage di lapangan",
+        "default_stat_focus": [
+          "CRIT Rate",
+          "CRIT DMG",
+          "Primary Scaling Stat (ATK%/HP%)"
+        ],
+        "energy_priority": "Secukupnya agar rotasi Burst lancar"
+      }
+    },
+    {
+      "frame_id": "ReactionDPSFrame",
+      "frame_type": "ArchetypeFrame",
+      "parent": "BaseBuildFrame",
+      "slots": {
+        "role_label": "Reaction DPS (Transformative Reaction Trigger)",
+        "gameplay_focus": "Memicu reaksi elemental (seperti Hyperbloom) sebagai sumber damage utama",
+        "default_stat_focus": [
+          "Elemental Mastery",
+          "Level Karakter 90"
+        ],
+        "energy_priority": "Rendah kecuali dibutuhkan untuk aplikasi elemen"
+      }
+    },
+    {
+      "frame_id": "SupportFrame",
+      "frame_type": "ArchetypeFrame",
+      "parent": "BaseBuildFrame",
+      "slots": {
+        "role_label": "Support / Off-Field Sub-DPS",
+        "gameplay_focus": "Memberikan buff tim, aplikasi elemen off-field, atau utilitas energi",
+        "default_stat_focus": [
+          "Energy Recharge",
+          "Stat Utilitas / Buff Tim"
+        ],
+        "energy_priority": "Tinggi agar Burst/Skill selalu siap setiap rotasi"
+      }
+    },
+    {
+      "frame_id": "GeneralFrame",
+      "frame_type": "ArchetypeFrame",
+      "parent": "BaseBuildFrame",
+      "slots": {
+        "role_label": "General Build Profile",
+        "gameplay_focus": "Rekomendasi build utama standar karakter berdasarkan panduan Prydwen",
+        "default_stat_focus": [
+          "Mengikuti stat priority spesifik karakter"
+        ],
+        "energy_priority": "Menyesuaikan kebutuhan rotasi tim"
+      }
+    }
+  ]
+}
