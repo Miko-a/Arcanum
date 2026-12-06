@@ -1,0 +1,22 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Generated parser outputs
+backend_db_parser/data/prydwen_character_index.json
+backend_db_parser/data/raw/prydwen/*
+backend_db_parser/data/processed/prydwen/*
+
+# Database backups
+*.dump
+*.backup
+*.bak
+
