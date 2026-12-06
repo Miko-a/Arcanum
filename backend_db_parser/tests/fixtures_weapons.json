@@ -1,0 +1,16 @@
+{
+  "weapons": [
+    {
+      "name": "Example Weapon",
+      "dupealias": "Example Alias",
+      "weapontype": "Catalyst",
+      "rarity": "5",
+      "bestRefinement": "R1",
+      "subvalue": "CRIT Rate",
+      "effectname": "Example Passive",
+      "effect": "Fixture passive description.",
+      "stats": {"baseAtk": 608, "secondaryStat": {"type": "CRIT Rate", "value": 33.1}},
+      "version": "6.x"
+    }
+  ]
+}

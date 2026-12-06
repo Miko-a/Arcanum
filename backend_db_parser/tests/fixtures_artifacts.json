@@ -1,0 +1,17 @@
+{
+  "artifacts": [
+    {
+      "name": "Example Artifact Set",
+      "rarity": ["4", "5"],
+      "1pc": null,
+      "2pc": "Fixture two-piece effect.",
+      "4pc": "Fixture four-piece effect.",
+      "flower": "Example Flower",
+      "plume": "Example Plume",
+      "sands": "Example Sands",
+      "goblet": "Example Goblet",
+      "circlet": {"name": "Example Circlet"},
+      "version": "6.x"
+    }
+  ]
+}

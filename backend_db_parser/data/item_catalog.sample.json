@@ -1,0 +1,26 @@
+{
+  "catalog_source": "sample_fixture_only",
+  "catalog_api_version": null,
+  "synced_at_utc": null,
+  "characters": ["Raiden Shogun"],
+  "artifact_sets": [
+    "Emblem of Severed Fate",
+    "Night of the Sky's Unveiling",
+    "Gilded Dreams",
+    "A Day Carved From Rising Winds",
+    "Flower of Paradise Lost",
+    "Deepwood Memories",
+    "Silken Moon's Serenade"
+  ],
+  "weapons": [
+    "Engulfing Lightning",
+    "Fractured Halo",
+    "Staff of Homa",
+    "Deathmatch",
+    "Staff of the Scarlet Sands",
+    "Primordial Jade Winged-Spear",
+    "Skyward Spine",
+    "The Catch",
+    "Favonius Lance"
+  ]
+}

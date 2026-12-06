@@ -1,0 +1,39 @@
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated Prydwen acquisition data
+data/prydwen_character_index.json
+data/acquisition_index.json
+data/prydwen_rate_limit.json
+
+data/item_catalog.json
+
+data/raw/prydwen/*
+!data/raw/prydwen/.gitkeep
+
+data/processed/prydwen/*
+!data/processed/prydwen/.gitkeep
+
+# Database dumps and backups
+*.dump
+*.backup
+*.bak
+*.sql.gz
+
+# OS files
+.DS_Store
+Thumbs.db

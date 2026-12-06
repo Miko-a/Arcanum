@@ -1,0 +1,12 @@
+{
+  "characters": [
+    {
+      "name": "Example Character",
+      "fullname": "Example Full Name",
+      "description": "Fixture used only for importer tests.",
+      "rarity": "5",
+      "element": "Dendro",
+      "weapontype": "Catalyst"
+    }
+  ]
+}
