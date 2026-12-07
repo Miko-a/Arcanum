@@ -3,12 +3,11 @@ from __future__ import annotations
 import json
 import sys
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
 import requests
 
-ROOT = Path(__file__).resolve().parent
+from kb.paths import CATALOG_PATH, ROOT
 API_ROOT = "https://genshin-db-api.vercel.app/api/v5"
 USER_AGENT = "GenshinBuildAdvisor-GDBSync/0.1 (educational prototype)"
 
@@ -82,7 +81,7 @@ def main() -> int:
         "artifact_sets": artifacts,
         "weapons": weapons,
     }
-    path = ROOT / "data" / "item_catalog.json"
+    path = CATALOG_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(".json.tmp")
     temp.write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")

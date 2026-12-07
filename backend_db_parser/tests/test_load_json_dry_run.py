@@ -1,9 +1,8 @@
-from pathlib import Path
 from argparse import Namespace
 
 from scripts.load_json import load_inputs
 
-ROOT = Path(__file__).resolve().parents[1]
+from kb.paths import ROOT
 
 
 def test_fixture_catalog_passes_input_validation():

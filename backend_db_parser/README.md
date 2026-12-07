@@ -5,13 +5,30 @@ This package combines the v3.1 PostgreSQL catalog backend with the existing Pryd
 ## What changed
 
 - Adds `kb/catalog_provider.py`, which reads the canonical Character, Artifact, and Weapon names directly from PostgreSQL.
-- `acquire_character.py` now uses the PostgreSQL catalog by default.
+- `prydwen/acquire.py` now uses the PostgreSQL catalog by default.
 - The legacy local catalog can still be selected with `--catalog-source file`.
 - Adds a catalog connectivity check and an offline parser preview using the saved Raiden HTML fixture.
 - Persists parser output, document provenance, and validated entity mentions into the existing PostgreSQL tables.
 - The original DOM-first parser and its regression tests are retained.
 
 GenshinDB remains a reference catalog for identity validation. Prydwen remains the source for build-guide content. A successful catalog match does not establish recommendation quality; semantic review remains pending.
+
+## Project layout
+
+```
+backend_db_parser/
+  kb/            Database access layer + shared helpers
+    paths.py       All filesystem paths (data/, database/, output/, fixtures)
+    utils.py       norm, norm_key, load_json, atomic_write_json
+    db.py, catalog_provider.py, parser_persistence.py
+  prydwen/       Prydwen parser (parser.py) and acquisition CLI (acquire.py)
+  scripts/       Database setup, GenshinDB import/sync, parser preview/persist tools
+  database/      SQL schema and migrations
+  data/          GenshinDB snapshot, sample catalog and sample Prydwen HTML
+  tests/         All tests (tests/prydwen/ holds the parser regression suite)
+```
+
+Run every command from inside `backend_db_parser/` using `python -m <package>.<module>`, so that `kb`, `prydwen` and `scripts` are importable without path hacks.
 
 ## 1. Setup
 
@@ -29,7 +46,7 @@ This package expects the v3.1 schema and imported catalog to already exist. If u
 ## 2. Check database catalog access
 
 ```powershell
-python scripts/check_parser_catalog.py
+python -m scripts.check_parser_catalog
 ```
 
 Expected source counts for the imported snapshot:
@@ -45,25 +62,25 @@ The parser consumes canonical distinct display names. Duplicate weapon records r
 This uses the existing local Raiden HTML fixture and the database-backed catalog:
 
 ```powershell
-python scripts/preview_parser_with_db.py
+python -m scripts.preview_parser_with_db
 ```
 
 Optional arguments:
 
 ```powershell
-python scripts/preview_parser_with_db.py --character "Raiden Shogun" --html data/sample_raiden_prydwen.html
+python -m scripts.preview_parser_with_db --character "Raiden Shogun" --html data/sample_raiden_prydwen.html
 ```
 
 It writes a JSON preview and text summary under `data/processed/prydwen/`. It does not make network requests. To additionally save that fixture result as a `manual` parser run in PostgreSQL, pass `--persist`:
 
 ```powershell
-python scripts/preview_parser_with_db.py --persist
+python -m scripts.preview_parser_with_db --persist
 ```
 
 To persist a parser JSON file that was produced earlier:
 
 ```powershell
-python scripts/persist_parser_output.py data/processed/prydwen/raiden_shogun.json --retrieval-mode manual
+python -m scripts.persist_parser_output data/processed/prydwen/raiden_shogun.json --retrieval-mode manual
 ```
 
 Optionally provide its raw HTML file with `--raw-html data/raw/prydwen/raiden_shogun.html`.
@@ -73,16 +90,16 @@ Optionally provide its raw HTML file with `--raw-html data/raw/prydwen/raiden_sh
 First synchronize the Prydwen character directory. This is a separate HTTP request:
 
 ```powershell
-python acquire_character.py --sync-prydwen-index
+python -m prydwen.acquire --sync-prydwen-index
 ```
 
 Then acquire one character as a smoke test:
 
 ```powershell
-python acquire_character.py --character "Raiden Shogun"
+python -m prydwen.acquire --character "Raiden Shogun"
 ```
 
-The default `--catalog-source` is `database`, so the Character, Artifact, and Weapon validation names come from PostgreSQL. After parsing, `acquire_character.py` also persists the result to PostgreSQL by default. It preserves the existing Prydwen index/URL resolution, local raw HTML, cache, and parser output files.
+The default `--catalog-source` is `database`, so the Character, Artifact, and Weapon validation names come from PostgreSQL. After parsing, `prydwen.acquire` also persists the result to PostgreSQL by default. It preserves the existing Prydwen index/URL resolution, local raw HTML, cache, and parser output files.
 
 The persistence step writes:
 
@@ -95,7 +112,7 @@ Composite Artifact labels such as `2PC Combinations` are stored as `composite_no
 Use `--no-db-persist` to run acquisition without writing parser tables:
 
 ```powershell
-python acquire_character.py --character "Raiden Shogun" --no-db-persist
+python -m prydwen.acquire --character "Raiden Shogun" --no-db-persist
 ```
 
 Cached parser JSON is also checked against the current PostgreSQL parser run. An identical parser version/output reuses the current run rather than creating duplicates. Local reparse creates a new run only when the parser output changes.
@@ -105,22 +122,18 @@ The acquisition code applies its existing crawl-delay handling between requests.
 For backward compatibility only, a local pre-generated catalog can be selected with:
 
 ```powershell
-python acquire_character.py --character "Raiden Shogun" --catalog-source file
+python -m prydwen.acquire --character "Raiden Shogun" --catalog-source file
 ```
 
 ## 5. Test suite
 
-Run database-backend and provider tests:
+Run the whole suite (database backend, provider and the Prydwen parser regression tests in `tests/prydwen/`):
 
 ```powershell
 python -m pytest -q
 ```
 
-Run the original Prydwen parser regression suite:
-
-```powershell
-python -m unittest discover -s tests_prydwen -v
-```
+`pytest.ini` puts the backend root on the import path, so no extra setup is needed.
 
 The parser's original regression fixtures are offline snapshots. They do not scrape Prydwen.
 

@@ -5,11 +5,9 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+from kb.paths import ROOT
 
-from kb.parser_persistence import ParserPersistenceError, persist_parser_output  # noqa: E402
+from kb.parser_persistence import ParserPersistenceError, persist_parser_output
 
 
 def main() -> int:

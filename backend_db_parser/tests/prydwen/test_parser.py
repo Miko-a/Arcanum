@@ -1,13 +1,10 @@
 import json
 import re
-import sys
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+from kb.paths import ROOT
 
-from parse_prydwen import extract_build, extract_entity_records, item_occurrences, classify_artifact, diagnose_build_markup, extract_ranking_sections, extract_main_stats_structured, clean_main_stats_lines, clean_main_stats_text, extract_artifact_conditions, extract_stat_priority_structured, clean_weapon_overview, weapon_recommendation_descriptor
+from prydwen.parser import extract_build, extract_entity_records, item_occurrences, classify_artifact, diagnose_build_markup, extract_ranking_sections, extract_main_stats_structured, clean_main_stats_lines, clean_main_stats_text, extract_artifact_conditions, extract_stat_priority_structured, clean_weapon_overview, weapon_recommendation_descriptor
 
 
 class ParserTests(unittest.TestCase):
@@ -110,7 +107,7 @@ class ParserTests(unittest.TestCase):
         self.assertIn("Engulfing Lightning", parsed["build"]["weapon_overview"])
 
     def test_parser_is_not_locked_to_raiden_character_name(self):
-        from parse_prydwen import resolve_character
+        from prydwen.parser import resolve_character
         gaming_html = self.html.replace("Raiden Shogun", "Gaming")
         gaming_catalog = dict(self.catalog)
         gaming_catalog["characters"] = ["Gaming"]

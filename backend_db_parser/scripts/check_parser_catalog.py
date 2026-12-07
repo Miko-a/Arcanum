@@ -1,13 +1,8 @@
 from __future__ import annotations
 
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from kb.catalog_provider import CatalogProviderError, load_catalog_from_database  # noqa: E402
+from kb.catalog_provider import CatalogProviderError, load_catalog_from_database
 
 
 def main() -> int:

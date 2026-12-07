@@ -2,33 +2,36 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import os
 import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
 
-from parse_prydwen import PARSER_VERSION, extract_build, render_summary
 from kb.catalog_provider import CatalogProviderError, load_catalog_from_database
 from kb.parser_persistence import ParserPersistenceError, persist_parser_output
+# Path constants and helpers are bound as module globals on purpose: the tests
+# patch e.g. `acquire.ROOT`, `acquire.RAW_DIR` and `acquire.load_json`.
+from kb.paths import (
+    CATALOG_PATH,
+    CHARACTERS_PATH,
+    DATA_DIR,
+    PROCESSED_DIR,
+    PRYDWEN_INDEX_PATH,
+    RATE_LIMIT_PATH,
+    RAW_DIR,
+    REGISTRY_PATH,
+    ROOT,
+    SAMPLE_CATALOG_PATH,
+)
+from kb.utils import atomic_write_json, load_json, norm, norm_key
+from prydwen.parser import PARSER_VERSION, extract_build, render_summary
 
-ROOT = Path(__file__).resolve().parent
-DATA_DIR = ROOT / "data"
-CATALOG_PATH = DATA_DIR / "item_catalog.json"
-SAMPLE_CATALOG_PATH = DATA_DIR / "item_catalog.sample.json"
-CHARACTERS_PATH = DATA_DIR / "characters.json"
-PRYDWEN_INDEX_PATH = DATA_DIR / "prydwen_character_index.json"
-REGISTRY_PATH = DATA_DIR / "acquisition_index.json"
-RATE_LIMIT_PATH = DATA_DIR / "prydwen_rate_limit.json"
-RAW_DIR = DATA_DIR / "raw" / "prydwen"
-PROCESSED_DIR = DATA_DIR / "processed" / "prydwen"
 INDEX_URL = "https://www.prydwen.gg/genshin-impact/characters"
 BASE_URL = "https://www.prydwen.gg"
 USER_AGENT = "Mozilla/5.0 (compatible; GenshinBuildAdvisorEducationalPrototype/0.2; +https://www.prydwen.gg/)"
@@ -48,29 +51,8 @@ def iso_now() -> str:
     return utc_now().isoformat()
 
 
-def norm(value: str) -> str:
-    return re.sub(r"\s+", " ", value or "").strip()
-
-
-def norm_key(value: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", (value or "").casefold())
-
-
 def file_key(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", (value or "").casefold()).strip("_")
-
-
-def load_json(path: Path, default: Any = None) -> Any:
-    if not path.exists():
-        return default
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def atomic_write_json(path: Path, data: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = path.with_suffix(path.suffix + ".tmp")
-    temp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    temp_path.replace(path)
 
 
 def load_catalog(
@@ -102,7 +84,7 @@ def load_catalog(
         raise AcquisitionError(f"Sumber katalog tidak dikenal: {source!r}")
     if not CATALOG_PATH.exists():
         raise AcquisitionError(
-            "Katalog JSON lokal belum tersedia. Jalankan `python sync_genshin_db_catalog.py` "
+            "Katalog JSON lokal belum tersedia. Jalankan `python -m scripts.sync_genshin_db_catalog` "
             "atau gunakan --catalog-source database."
         )
     catalog = load_json(CATALOG_PATH, {})
@@ -285,7 +267,7 @@ def acquire_character(
     index_data = index_override or load_json(PRYDWEN_INDEX_PATH)
     if not index_data:
         raise AcquisitionError(
-            "Index karakter Prydwen belum tersedia. Jalankan `python acquire_character.py --sync-prydwen-index` "
+            "Index karakter Prydwen belum tersedia. Jalankan `python -m prydwen.acquire --sync-prydwen-index` "
             "terlebih dahulu. Perintah sinkronisasi index hanya melakukan satu request."
         )
 

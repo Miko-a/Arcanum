@@ -1,11 +1,8 @@
-import sys
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+from kb.paths import ROOT
 
-from sync_genshin_db_catalog import collect_names
+from scripts.sync_genshin_db_catalog import collect_names
 
 
 class CatalogSyncTests(unittest.TestCase):

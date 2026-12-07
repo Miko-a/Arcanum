@@ -7,23 +7,16 @@ from pathlib import Path
 from typing import Any
 
 
-try:
-    from .catalog_io import (
-        CatalogInputError, combined_sha256, load_category, optional_text,
-        parse_rarity, parse_rarities, piece_name, required_text,
-        source_id, validate_unique_names, value,
-    )
-except ImportError:  # direct script execution
-    from catalog_io import (
-        CatalogInputError, combined_sha256, load_category, optional_text,
-        parse_rarity, parse_rarities, piece_name, required_text,
-        source_id, validate_unique_names, value,
-    )
+from kb.paths import GENSHINDB_DIR
+from scripts.catalog_io import (
+    CatalogInputError, combined_sha256, load_category, optional_text,
+    parse_rarity, parse_rarities, piece_name, required_text,
+    source_id, validate_unique_names, value,
+)
 
-ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CHARACTERS = ROOT / "data" / "genshindb" / "characters"
-DEFAULT_ARTIFACTS = ROOT / "data" / "genshindb" / "artifacts"
-DEFAULT_WEAPONS = ROOT / "data" / "genshindb" / "weapons"
+DEFAULT_CHARACTERS = GENSHINDB_DIR / "characters"
+DEFAULT_ARTIFACTS = GENSHINDB_DIR / "artifacts"
+DEFAULT_WEAPONS = GENSHINDB_DIR / "weapons"
 ARTIFACT_SLOTS = ("flower", "plume", "sands", "goblet", "circlet")
 
 

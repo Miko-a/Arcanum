@@ -3,13 +3,9 @@ import argparse, os, sys
 from pathlib import Path
 from typing import Any
 import psycopg
-try:
-    from .catalog_io import CatalogInputError, load_category, optional_text, parse_rarity, parse_rarities, piece_name, required_text, source_id, validate_unique_names, value
-    from .load_json import ARTIFACT_SLOTS, validate_records
-except ImportError:
-    from catalog_io import CatalogInputError, load_category, optional_text, parse_rarity, parse_rarities, piece_name, required_text, source_id, validate_unique_names, value
-    from load_json import ARTIFACT_SLOTS, validate_records
-ROOT=Path(__file__).resolve().parents[1]
+from kb.paths import GENSHINDB_DIR
+from scripts.catalog_io import CatalogInputError, load_category, optional_text, parse_rarity, parse_rarities, piece_name, required_text, source_id, validate_unique_names, value
+from scripts.load_json import ARTIFACT_SLOTS, validate_records
 
 def load_inputs(args):
     chars,_=load_category(args.characters,collection_keys=("characters","Character","character"))
@@ -67,9 +63,9 @@ def validate_weapons(conn,records):
 
 def parse_args():
     p=argparse.ArgumentParser(description="Compare imported PostgreSQL catalog against actual GenshinDB JSON folders.")
-    p.add_argument("--characters",type=Path,default=ROOT/"data/genshindb/characters")
-    p.add_argument("--artifacts",type=Path,default=ROOT/"data/genshindb/artifacts")
-    p.add_argument("--weapons",type=Path,default=ROOT/"data/genshindb/weapons")
+    p.add_argument("--characters",type=Path,default=GENSHINDB_DIR/"characters")
+    p.add_argument("--artifacts",type=Path,default=GENSHINDB_DIR/"artifacts")
+    p.add_argument("--weapons",type=Path,default=GENSHINDB_DIR/"weapons")
     p.add_argument("--database-url",default=os.getenv("PG_APP_URL"))
     return p.parse_args()
 

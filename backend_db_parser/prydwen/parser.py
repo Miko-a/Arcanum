@@ -6,35 +6,17 @@ import re
 import sys
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
 import requests
 from bs4 import BeautifulSoup, Tag
 
-ROOT = Path(__file__).resolve().parent
-CHARACTERS_PATH = ROOT / "data" / "characters.json"
-CATALOG_PATH = ROOT / "data" / "item_catalog.json"
-SAMPLE_CATALOG_PATH = ROOT / "data" / "item_catalog.sample.json"
-SAMPLE_HTML_PATH = ROOT / "data" / "sample_raiden_prydwen.html"
-OUTPUT_DIR = ROOT / "output"
+from kb.paths import CATALOG_PATH, CHARACTERS_PATH, OUTPUT_DIR, ROOT, SAMPLE_CATALOG_PATH, SAMPLE_HTML_PATH
+from kb.utils import load_json, norm, norm_key
+
 PARSER_VERSION = "0.2.6"
 USER_AGENT = "Mozilla/5.0 (compatible; GenshinBuildAdvisorEducationalPrototype/0.1)"
-
-
-def norm(value: str) -> str:
-    return re.sub(r"\s+", " ", value or "").strip()
-
-
-def norm_key(value: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "", value.casefold())
-
-
-def load_json(path: Path, default: Any = None) -> Any:
-    if not path.exists():
-        return default
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def load_catalog(use_sample: bool = False) -> tuple[dict[str, Any], bool]:
@@ -55,7 +37,7 @@ def resolve_character(name: str) -> tuple[str, dict[str, Any]]:
         if any(norm_key(value) == query for value in values):
             return canonical, record
     # Do not guess a Prydwen URL from the typed name. Dynamic URL resolution is
-    # handled by acquire_character.py using links from Prydwen's own directory.
+    # handled by prydwen.acquire using links from Prydwen's own directory.
     return name, {"slug": None, "aliases": [], "prydwen_url": None}
 
 
@@ -1755,7 +1737,7 @@ def main() -> int:
     character, record = resolve_character(args.character)
     url = args.url or record.get("prydwen_url")
     if not args.sample and not url:
-        print("PARSING FAILED: no verified page URL for this character. Use acquire_character.py to resolve it from Prydwen's character directory, or pass --url explicitly.", file=sys.stderr)
+        print("PARSING FAILED: no verified page URL for this character. Use `python -m prydwen.acquire` to resolve it from Prydwen's character directory, or pass --url explicitly.", file=sys.stderr)
         return 2
     catalog, catalog_is_sample = load_catalog(use_sample=args.use_sample_catalog or args.sample)
 

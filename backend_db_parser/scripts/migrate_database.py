@@ -1,9 +1,8 @@
 from __future__ import annotations
 import os, sys
-from pathlib import Path
 import psycopg
-ROOT=Path(__file__).resolve().parents[1]
-MIGRATION=ROOT/"database/migrations/001_actual_genshindb_source.sql"
+from kb.paths import DATABASE_DIR
+MIGRATION=DATABASE_DIR/"migrations/001_actual_genshindb_source.sql"
 def main():
     url=os.getenv("PG_APP_URL")
     if not url:

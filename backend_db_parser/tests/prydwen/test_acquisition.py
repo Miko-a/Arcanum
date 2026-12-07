@@ -1,15 +1,13 @@
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+from kb.paths import ROOT
 
-import acquire_character as acq
-from parse_prydwen import extract_artifact_profile_labels
+import prydwen.acquire as acq
+from prydwen.parser import extract_artifact_profile_labels
 
 
 class PrydwenIndexTests(unittest.TestCase):

@@ -1,12 +1,8 @@
 import json
-import sys
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ROOT / "tests" / "fixtures" / "prydwen"
-sys.path.insert(0, str(ROOT))
-from parse_prydwen import extract_build
+from kb.paths import PRYDWEN_FIXTURES_DIR as FIXTURES
+from prydwen.parser import extract_build
 
 CHARACTERS = {
     "raiden_shogun": "Raiden Shogun",

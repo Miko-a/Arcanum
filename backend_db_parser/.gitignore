@@ -28,6 +28,9 @@ data/raw/prydwen/*
 data/processed/prydwen/*
 !data/processed/prydwen/.gitkeep
 
+# Standalone parser CLI output (python -m prydwen.parser)
+output/
+
 # Database dumps and backups
 *.dump
 *.backup

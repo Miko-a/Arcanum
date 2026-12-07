@@ -9,13 +9,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+from kb.paths import PROCESSED_DIR, ROOT, SAMPLE_HTML_PATH
 
-from kb.catalog_provider import CatalogProviderError, load_catalog_from_database  # noqa: E402
-from kb.parser_persistence import ParserPersistenceError, persist_parser_output  # noqa: E402
-from parse_prydwen import extract_build, render_summary  # noqa: E402
+from kb.catalog_provider import CatalogProviderError, load_catalog_from_database
+from kb.parser_persistence import ParserPersistenceError, persist_parser_output
+from prydwen.parser import extract_build, render_summary
 
 
 def safe_stem(value: str) -> str:
@@ -27,7 +25,7 @@ def main() -> int:
         description="Run the existing Prydwen parser on a local HTML fixture using the PostgreSQL GenshinDB catalog."
     )
     parser.add_argument("--character", default="Raiden Shogun")
-    parser.add_argument("--html", type=Path, default=ROOT / "data" / "sample_raiden_prydwen.html")
+    parser.add_argument("--html", type=Path, default=SAMPLE_HTML_PATH)
     parser.add_argument("--url", default="https://www.prydwen.gg/genshin-impact/characters/raiden-shogun")
     parser.add_argument(
         "--persist",
@@ -62,7 +60,7 @@ def main() -> int:
     result.setdefault("extracted_at_utc", datetime.now(timezone.utc).isoformat())
     result.setdefault("source", {})["content_sha256"] = hashlib.sha256(html.encode("utf-8")).hexdigest()
 
-    output_dir = ROOT / "data" / "processed" / "prydwen"
+    output_dir = PROCESSED_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / f"{safe_stem(args.character)}_db_preview.json"
     summary_path = output_dir / f"{safe_stem(args.character)}_db_preview_summary.txt"

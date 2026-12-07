@@ -9,9 +9,10 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-ROOT = Path(__file__).resolve().parents[1]
-CORE_SCHEMA_PATH = ROOT / "database" / "schema.sql"
-PGVECTOR_SCHEMA_PATH = ROOT / "database" / "pgvector.sql"
+from kb.paths import DATABASE_DIR
+
+CORE_SCHEMA_PATH = DATABASE_DIR / "schema.sql"
+PGVECTOR_SCHEMA_PATH = DATABASE_DIR / "pgvector.sql"
 
 
 def read_sql(path: Path) -> str:
