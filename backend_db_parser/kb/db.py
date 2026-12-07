@@ -4,23 +4,59 @@ import os
 from typing import Any, Iterable
 
 import psycopg
+from dotenv import load_dotenv
 from psycopg import sql
+from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+
+from kb.paths import ROOT
+
+ENV_PATH = ROOT / ".env"
+DB_SETTINGS = ("DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD")
 
 
 class DatabaseConfigurationError(RuntimeError):
     pass
 
 
-def get_connection() -> psycopg.Connection:
-    """Open a PostgreSQL connection using PG_APP_URL."""
-    database_url = os.getenv("PG_APP_URL")
-    if not database_url:
+def database_conninfo(dbname: str | None = None) -> str | None:
+    """Build a psycopg connection string from backend_db_parser/.env.
+
+    Reads DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD. Values already set in
+    the shell take precedence over the file. Pass `dbname` to connect to another
+    database on the same server (e.g. "postgres" for admin tasks).
+    Returns None when the settings are incomplete.
+    """
+    load_dotenv(ENV_PATH, override=False)
+    settings = {name: os.getenv(name) for name in DB_SETTINGS}
+    settings["DB_PORT"] = settings["DB_PORT"] or "5432"
+    if not all(settings.values()):
+        return None
+    # make_conninfo quotes values, so special characters in the password are safe.
+    return make_conninfo(
+        host=settings["DB_HOST"],
+        port=settings["DB_PORT"],
+        dbname=dbname or settings["DB_NAME"],
+        user=settings["DB_USER"],
+        password=settings["DB_PASSWORD"],
+    )
+
+
+def require_conninfo(dbname: str | None = None) -> str:
+    conninfo = database_conninfo(dbname)
+    if conninfo is None:
+        missing = [name for name in DB_SETTINGS if name != "DB_PORT" and not os.getenv(name)]
         raise DatabaseConfigurationError(
-            "PG_APP_URL is not set. Example: postgresql://postgres:***@127.0.0.1:5432/genshin_build_advisor"
+            f"Database settings missing: {', '.join(missing)}. "
+            f"Copy .env.example to {ENV_PATH} and fill in DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD."
         )
-    return psycopg.connect(database_url, row_factory=dict_row)
+    return conninfo
+
+
+def get_connection() -> psycopg.Connection:
+    """Open a PostgreSQL connection using the DB_* settings from .env."""
+    return psycopg.connect(require_conninfo(), row_factory=dict_row)
 
 
 def _execute_many(conn: psycopg.Connection, query: str, rows: Iterable[tuple[Any, ...]]) -> None:

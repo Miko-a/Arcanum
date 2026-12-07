@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+# import dotenv
 
 from kb.catalog_provider import CatalogProviderError, load_catalog_from_database
 

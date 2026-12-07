@@ -3,6 +3,7 @@ import argparse, os, sys
 from pathlib import Path
 from typing import Any
 import psycopg
+from kb.db import database_conninfo
 from kb.paths import GENSHINDB_DIR
 from scripts.catalog_io import CatalogInputError, load_category, optional_text, parse_rarity, parse_rarities, piece_name, required_text, source_id, validate_unique_names, value
 from scripts.load_json import ARTIFACT_SLOTS, validate_records
@@ -66,14 +67,14 @@ def parse_args():
     p.add_argument("--characters",type=Path,default=GENSHINDB_DIR/"characters")
     p.add_argument("--artifacts",type=Path,default=GENSHINDB_DIR/"artifacts")
     p.add_argument("--weapons",type=Path,default=GENSHINDB_DIR/"weapons")
-    p.add_argument("--database-url",default=os.getenv("PG_APP_URL"))
+    p.add_argument("--database-url",default=database_conninfo())
     return p.parse_args()
 
 def main():
     a=parse_args()
     try:
         ds=load_inputs(a)
-        if not a.database_url: raise RuntimeError("Set PG_APP_URL to the genshin_build_advisor database.")
+        if not a.database_url: raise RuntimeError("Fill in DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD in .env (see .env.example).")
         with psycopg.connect(a.database_url) as conn:
             results={"Characters":validate_characters(conn,ds["characters"]),"Artifacts":validate_artifacts(conn,ds["artifacts"]),"Weapons":validate_weapons(conn,ds["weapons"])}
         total=0; errors=[]

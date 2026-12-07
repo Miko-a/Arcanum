@@ -9,6 +9,7 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
+from kb.db import database_conninfo
 from kb.paths import DATABASE_DIR
 
 CORE_SCHEMA_PATH = DATABASE_DIR / "schema.sql"
@@ -63,8 +64,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--admin-url",
-        default=os.getenv("PG_ADMIN_URL"),
-        help="Admin connection URL, e.g. postgresql://postgres:password@localhost:5432/postgres",
+        default=os.getenv("PG_ADMIN_URL") or database_conninfo(dbname="postgres"),
+        help=(
+            "Admin connection string (default: the DB_* settings from .env, connecting to the "
+            "'postgres' maintenance database)."
+        ),
     )
     parser.add_argument(
         "--database",
@@ -83,7 +87,8 @@ def main() -> int:
     args = parse_args()
     if not args.admin_url:
         print(
-            "ERROR: Provide --admin-url or set PG_ADMIN_URL. Do not put credentials in source code.",
+            "ERROR: Fill in DB_HOST, DB_PORT, DB_USER, DB_PASSWORD in .env (see .env.example), "
+            "or pass --admin-url. Do not put credentials in source code.",
             file=sys.stderr,
         )
         return 2

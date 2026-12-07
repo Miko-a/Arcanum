@@ -36,10 +36,29 @@ Run every command from inside `backend_db_parser/` using `python -m <package>.<m
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-$env:PG_APP_URL = 'postgresql://postgres:YOUR_PASSWORD@127.0.0.1:5432/genshin_build_advisor'
+Copy-Item .env.example .env
 ```
 
-Use the actual database password. Do not commit it or share it in chat.
+Then open `.env` and fill in your PostgreSQL settings:
+
+```
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=genshin_build_advisor
+DB_USER=postgres
+DB_PASSWORD=your_password
+```
+
+Every database script loads this file automatically (via `python-dotenv` in `kb/db.py`), so there is nothing to set in the terminal. Write the password as-is: special characters such as `@ # / :` need no escaping. A variable set in the shell overrides the same one in `.env`.
+
+`.env` is git-ignored. Do not commit it or share the password in chat.
+
+For a fresh database, create it and load the GenshinDB catalog first:
+
+```powershell
+python -m scripts.init_database
+python -m scripts.load_json
+```
 
 This package expects the v3.1 schema and imported catalog to already exist. If using a fresh database, first run the database initialization and GenshinDB import workflow from v3.1.
 
