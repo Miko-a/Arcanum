@@ -26,41 +26,85 @@ backend_db_parser/
   database/      SQL schema and migrations
   data/          GenshinDB snapshot, sample catalog and sample Prydwen HTML
   tests/         All tests (tests/prydwen/ holds the parser regression suite)
+  docker-compose.yaml   PostgreSQL 18 + pgvector database container
 ```
 
 Run every command from inside `backend_db_parser/` using `python -m <package>.<module>`, so that `kb`, `prydwen` and `scripts` are importable without path hacks.
 
 ## 1. Setup
 
+The database runs in Docker (PostgreSQL 18 with the pgvector extension), so every team member gets the same version without installing PostgreSQL or compiling pgvector.
+
+Requirements: Python 3, and [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
+
+### 1.1 Python environment
+
 ```powershell
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+```
+
+### 1.2 Configure `.env`
+
+```powershell
 Copy-Item .env.example .env
 ```
 
-Then open `.env` and fill in your PostgreSQL settings:
+Open `.env` and choose your own password:
 
 ```
 DB_HOST=127.0.0.1
-DB_PORT=5432
+DB_PORT=5433
 DB_NAME=genshin_build_advisor
 DB_USER=postgres
 DB_PASSWORD=your_password
 ```
 
-Every database script loads this file automatically (via `python-dotenv` in `kb/db.py`), so there is nothing to set in the terminal. Write the password as-is: special characters such as `@ # / :` need no escaping. A variable set in the shell overrides the same one in `.env`.
+The same file is read by Docker Compose (to create the database) and by every Python script (via `python-dotenv` in `kb/db.py`), so there is nothing to set in the terminal.
 
-`.env` is git-ignored. Do not commit it or share the password in chat.
+- Port `5433` avoids a clash with a locally installed PostgreSQL on `5432`.
+- Write the password as-is: special characters such as `@ # / :` need no escaping.
+- The user and password are applied **only when the container is created for the first time**. Changing `DB_PASSWORD` later does not change the database password (see "Reset" below).
+- `.env` is git-ignored. Do not commit it or share the password in chat.
 
-For a fresh database, create it and load the GenshinDB catalog first:
+### 1.3 Start the database
 
 ```powershell
-python -m scripts.init_database
-python -m scripts.load_json
+docker compose up -d
+docker compose ps
 ```
 
-This package expects the v3.1 schema and imported catalog to already exist. If using a fresh database, first run the database initialization and GenshinDB import workflow from v3.1.
+Wait until `STATUS` shows `healthy`. The first run downloads the `pgvector/pgvector:pg18` image.
+
+### 1.4 Create tables, enable pgvector and load the catalog
+
+```powershell
+python -m scripts.init_database --with-pgvector
+python -m scripts.load_json
+python -m scripts.migrate_database
+```
+
+`init_database` reports that the database already exists (Docker created it empty); that is expected. It then applies `database/schema.sql` and `database/pgvector.sql` (the `vector` extension and the `chunk_embeddings` table).
+
+Check that pgvector is enabled:
+
+```powershell
+docker compose exec db psql -U postgres -d genshin_build_advisor -c "\dx vector"
+```
+
+### Docker commands
+
+| Purpose | Command |
+|---|---|
+| Start | `docker compose up -d` |
+| Stop (data kept) | `docker compose stop` |
+| Remove the container (data kept in the `pgdata` volume) | `docker compose down` |
+| **Reset: delete the container and ALL data** | `docker compose down -v` |
+| Logs | `docker compose logs db` |
+| psql shell | `docker compose exec db psql -U postgres -d genshin_build_advisor` |
+
+Data lives in the Docker volume `pgdata`, not in the project folder, and is not shared through git. Each team member runs steps 1.3–1.4 once. Prydwen parser results must be acquired again (section 4) or shared as a database dump.
 
 ## 2. Check database catalog access
 
