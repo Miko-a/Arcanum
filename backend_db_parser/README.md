@@ -1,0 +1,220 @@
+# Genshin Build Advisor — Backend v4 (PostgreSQL-backed Prydwen catalog)
+
+This package combines the v3.1 PostgreSQL catalog backend with the existing Prydwen parser prototype, updated to v0.2.6.
+
+## What changed
+
+- Adds `kb/catalog_provider.py`, which reads the canonical Character, Artifact, and Weapon names directly from PostgreSQL.
+- `prydwen/acquire.py` now uses the PostgreSQL catalog by default.
+- The legacy local catalog can still be selected with `--catalog-source file`.
+- Adds a catalog connectivity check and an offline parser preview using the saved Raiden HTML fixture.
+- Persists parser output, document provenance, and validated entity mentions into the existing PostgreSQL tables.
+- The original DOM-first parser and its regression tests are retained.
+
+GenshinDB remains a reference catalog for identity validation. Prydwen remains the source for build-guide content. A successful catalog match does not establish recommendation quality; semantic review remains pending.
+
+## Project layout
+
+```
+backend_db_parser/
+  kb/            Database access layer + shared helpers
+    paths.py       All filesystem paths (data/, database/, output/, fixtures)
+    utils.py       norm, norm_key, load_json, atomic_write_json
+    db.py, catalog_provider.py, parser_persistence.py
+  prydwen/       Prydwen parser (parser.py) and acquisition CLI (acquire.py)
+  scripts/       Database setup, GenshinDB import/sync, parser preview/persist tools
+  database/      SQL schema and migrations
+  data/          GenshinDB snapshot, sample catalog and sample Prydwen HTML
+  tests/         All tests (tests/prydwen/ holds the parser regression suite)
+  docker-compose.yaml   PostgreSQL 18 + pgvector database container
+```
+
+Run every command from inside `backend_db_parser/` using `python -m <package>.<module>`, so that `kb`, `prydwen` and `scripts` are importable without path hacks.
+
+## 1. Setup
+
+The database runs in Docker (PostgreSQL 18 with the pgvector extension), so every team member gets the same version without installing PostgreSQL or compiling pgvector.
+
+Requirements: Python 3, and [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
+
+### 1.1 Python environment
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+### 1.2 Configure `.env`
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Open `.env` and choose your own password:
+
+```
+DB_HOST=127.0.0.1
+DB_PORT=5433
+DB_NAME=genshin_build_advisor
+DB_USER=postgres
+DB_PASSWORD=your_password
+```
+
+The same file is read by Docker Compose (to create the database) and by every Python script (via `python-dotenv` in `kb/db.py`), so there is nothing to set in the terminal.
+
+- Port `5433` avoids a clash with a locally installed PostgreSQL on `5432`.
+- Write the password as-is: special characters such as `@ # / :` need no escaping.
+- The user and password are applied **only when the container is created for the first time**. Changing `DB_PASSWORD` later does not change the database password (see "Reset" below).
+- `.env` is git-ignored. Do not commit it or share the password in chat.
+
+### 1.3 Start the database
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+Wait until `STATUS` shows `healthy`. The first run downloads the `pgvector/pgvector:pg18` image.
+
+### 1.4 Create tables, enable pgvector and load the catalog
+
+```powershell
+python -m scripts.init_database --with-pgvector
+python -m scripts.load_json
+python -m scripts.migrate_database
+```
+
+`init_database` reports that the database already exists (Docker created it empty); that is expected. It then applies `database/schema.sql` and `database/pgvector.sql` (the `vector` extension and the `chunk_embeddings` table).
+
+Check that pgvector is enabled:
+
+```powershell
+docker compose exec db psql -U postgres -d genshin_build_advisor -c "\dx vector"
+```
+
+### Docker commands
+
+| Purpose | Command |
+|---|---|
+| Start | `docker compose up -d` |
+| Stop (data kept) | `docker compose stop` |
+| Remove the container (data kept in the `pgdata` volume) | `docker compose down` |
+| **Reset: delete the container and ALL data** | `docker compose down -v` |
+| Logs | `docker compose logs db` |
+| psql shell | `docker compose exec db psql -U postgres -d genshin_build_advisor` |
+
+Data lives in the Docker volume `pgdata`, not in the project folder, and is not shared through git. Each team member runs steps 1.3–1.4 once. Prydwen parser results must be acquired again (section 4) or shared as a database dump.
+
+## 2. Check database catalog access
+
+```powershell
+python -m scripts.check_parser_catalog
+```
+
+Expected source counts for the imported snapshot:
+
+- 126 Character names
+- 63 Artifact set names
+- 256 Weapon records (some display names are duplicated, so the unique Weapon-name count may be lower)
+
+The parser consumes canonical distinct display names. Duplicate weapon records remain in PostgreSQL and are not deleted.
+
+## 3. Offline parser smoke test (no HTTP)
+
+This uses the existing local Raiden HTML fixture and the database-backed catalog:
+
+```powershell
+python -m scripts.preview_parser_with_db
+```
+
+Optional arguments:
+
+```powershell
+python -m scripts.preview_parser_with_db --character "Raiden Shogun" --html data/sample_raiden_prydwen.html
+```
+
+It writes a JSON preview and text summary under `data/processed/prydwen/`. It does not make network requests. To additionally save that fixture result as a `manual` parser run in PostgreSQL, pass `--persist`:
+
+```powershell
+python -m scripts.preview_parser_with_db --persist
+```
+
+To persist a parser JSON file that was produced earlier:
+
+```powershell
+python -m scripts.persist_parser_output data/processed/prydwen/raiden_shogun.json --retrieval-mode manual
+```
+
+Optionally provide its raw HTML file with `--raw-html data/raw/prydwen/raiden_shogun.html`.
+
+## 4. Use the database catalog for normal Prydwen acquisition
+
+First synchronize the Prydwen character directory. This is a separate HTTP request:
+
+```powershell
+python -m prydwen.acquire --sync-prydwen-index
+```
+
+Then acquire one character as a smoke test:
+
+```powershell
+python -m prydwen.acquire --character "Raiden Shogun"
+```
+
+The default `--catalog-source` is `database`, so the Character, Artifact, and Weapon validation names come from PostgreSQL. After parsing, `prydwen.acquire` also persists the result to PostgreSQL by default. It preserves the existing Prydwen index/URL resolution, local raw HTML, cache, and parser output files.
+
+The persistence step writes:
+
+- `prydwen_documents`: one source-document record per Prydwen page URL.
+- `parser_runs`: complete parser JSON in `parser_output` (JSONB), parser/schema versions, GenshinDB import reference, metrics, extraction quality, warnings, parsing status, and semantic-review status. Earlier runs are retained; only the newest persisted run is marked `is_current`.
+- `parser_entity_mentions`: Character, Weapon, and Artifact mentions found by the parser, including source section/evidence, catalog match status, review flag, and a foreign-key reference when the catalog match is resolvable.
+
+Composite Artifact labels such as `2PC Combinations` are stored as `composite_not_single_catalog_item` without an Artifact foreign key. Cross-category mentions are stored as `cross_category_mismatch`. If a Weapon display name has multiple GenshinDB variants, one stable Weapon row is used for the FK and all matching variant IDs are retained in the mention's `details` JSONB.
+
+Use `--no-db-persist` to run acquisition without writing parser tables:
+
+```powershell
+python -m prydwen.acquire --character "Raiden Shogun" --no-db-persist
+```
+
+Cached parser JSON is also checked against the current PostgreSQL parser run. An identical parser version/output reuses the current run rather than creating duplicates. Local reparse creates a new run only when the parser output changes.
+
+The acquisition code applies its existing crawl-delay handling between requests. Avoid parallel requests or bulk scraping. Review the site's current terms and robots policy before running broader acquisition.
+
+For backward compatibility only, a local pre-generated catalog can be selected with:
+
+```powershell
+python -m prydwen.acquire --character "Raiden Shogun" --catalog-source file
+```
+
+## 5. Test suite
+
+Run the whole suite (database backend, provider and the Prydwen parser regression tests in `tests/prydwen/`):
+
+```powershell
+python -m pytest -q
+```
+
+`pytest.ini` puts the backend root on the import path, so no extra setup is needed.
+
+The parser's original regression fixtures are offline snapshots. They do not scrape Prydwen.
+
+## 6. Current integration boundary
+
+Implemented in this version:
+
+- PostgreSQL → parser catalog provider
+- DB-backed Character/Artifact/Weapon canonical-name validation in the existing parser flow
+- Transactional persistence into `prydwen_documents`, `parser_runs`, and `parser_entity_mentions`
+- Idempotent reuse of an identical current parser run
+- Offline parser smoke-test script with optional database persistence
+- Existing Prydwen acquisition, raw HTML, and local JSON output flow
+
+Not implemented yet:
+
+- Document chunk generation into `document_chunks`
+- Embedding generation and pgvector storage
+- Retrieval API / hybrid retrieval
+
+Parser JSON persistence and entity-mention persistence are separate from RAG chunking. The next backend step is to build reviewed/grounded document chunks from the persisted parser output; embeddings and retrieval should follow after the chunk schema and content strategy are confirmed.

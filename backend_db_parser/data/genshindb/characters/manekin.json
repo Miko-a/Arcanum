@@ -1,0 +1,66 @@
+{
+	"id": 10000117,
+	"name": "Manekin",
+	"title": "",
+	"description": "A Manekin gifted to you and Paimon by a witch who uses the pseudonym \"Octavia.\" They are gifted at exploring the mysteries sealed within the Miliastra Wonderland.",
+	"weaponType": "WEAPON_SWORD_ONE_HAND",
+	"weaponText": "Sword",
+	"bodyType": "BODY_BOY",
+	"gender": "Male",
+	"qualityType": "QUALITY_ORANGE_SP",
+	"rarity": 5,
+	"birthdaymmdd": "",
+	"birthday": "",
+	"elementType": "ELEMENT_NONE",
+	"elementText": "None",
+	"affiliation": "——",
+	"associationType": "ASSOC_MAINACTOR",
+	"region": "",
+	"substatType": "FIGHT_PROP_ATTACK_PERCENT",
+	"substatText": "ATK",
+	"constellation": "——",
+	"cv": {
+		"english": "——",
+		"chinese": "——",
+		"japanese": "——",
+		"korean": "——"
+	},
+	"costs": {
+		"ascend1": [
+			{
+				"id": 202,
+				"name": "Mora"
+			}
+		],
+		"ascend2": [
+			{
+				"id": 202,
+				"name": "Mora"
+			}
+		],
+		"ascend3": [
+			{
+				"id": 202,
+				"name": "Mora"
+			}
+		],
+		"ascend4": [
+			{
+				"id": 202,
+				"name": "Mora"
+			}
+		],
+		"ascend5": [
+			{
+				"id": 202,
+				"name": "Mora"
+			}
+		],
+		"ascend6": [
+			{
+				"id": 202,
+				"name": "Mora"
+			}
+		]
+	}
+}

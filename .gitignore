@@ -1,6 +1,26 @@
+<<<<<<< HEAD
 __pycache__/
 *.py[cod]
 .env
 .venv/
 venv/
 .pytest_cache/
+=======
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Database backups
+*.dump
+*.backup
+*.bak
+
+>>>>>>> bbd668a278b3bdb96fc085f38b183dd0c6ad898c
