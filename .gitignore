@@ -1,11 +1,3 @@
-<<<<<<< HEAD
-__pycache__/
-*.py[cod]
-.env
-.venv/
-venv/
-.pytest_cache/
-=======
 ﻿# Python
 __pycache__/
 *.py[cod]
@@ -23,4 +15,10 @@ venv/
 *.backup
 *.bak
 
->>>>>>> bbd668a278b3bdb96fc085f38b183dd0c6ad898c
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
