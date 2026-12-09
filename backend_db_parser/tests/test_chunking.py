@@ -141,6 +141,12 @@ class ChunkBuildingTests(unittest.TestCase):
         )
         self.assertEqual(extract_condition_tags([], "", "placeholder"), ["suboptimal_placeholder"])
 
+    def test_teammate_holder_and_no_other_holder_are_opposite_tags(self):
+        covered = "In niche cases Nahida may run Instructor if another teammate is running Deepwood Memories."
+        self.assertEqual(extract_condition_tags([], covered, "alternative"), ["deepwood_covered"])
+        alone = "Raiden's best option if no better holders are available."
+        self.assertEqual(extract_condition_tags([], alone, "alternative"), ["no_other_holder"])
+
 
 class _Result:
     def __init__(self, rows):

@@ -24,7 +24,7 @@ from typing import Any, Mapping, Optional
 
 from kb.utils import norm
 
-CHUNKER_VERSION = "0.1.0"
+CHUNKER_VERSION = "0.1.1"
 
 # Copied from kbs_advisor/src/kb_builder.py so backend_db_parser stays
 # self-contained; keep both copies in sync until the prototype is retired.
@@ -71,7 +71,8 @@ def extract_condition_tags(
 ) -> list[str]:
     """Map Prydwen artifact condition/reason text to normalized rule tags.
 
-    Same mapping as kbs_advisor's kb_builder, so rule tags stay compatible.
+    Based on kbs_advisor's kb_builder, except that "no better holders" maps to
+    ``no_other_holder`` instead of ``deepwood_covered`` (it means the opposite).
     """
     text = " ".join([*(conditions or []), reason or ""]).lower()
     tags: list[str] = []
@@ -90,12 +91,12 @@ def extract_condition_tags(
         tags.append("vape_melt")
     if "sole electro" in text:
         tags.append("sole_electro")
-    if (
-        "another teammate is running deepwood" in text
-        or "no better holders" in text
-        or "allies have other supportive sets" in text
-    ):
+    # Two opposite situations, kept apart on purpose (kbs_advisor merges them):
+    # "a teammate already runs the support set" vs "nobody else can hold it".
+    if "another teammate is running deepwood" in text or "allies have other supportive sets" in text:
         tags.append("deepwood_covered")
+    if "no better holders" in text:
+        tags.append("no_other_holder")
     if "sacrificial jade" in text:
         tags.append("sacrificial_jade")
     if "c6" in text and "overcap" in text:

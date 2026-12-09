@@ -21,6 +21,8 @@ backend_db_parser/
     paths.py       All filesystem paths (data/, database/, output/, fixtures)
     utils.py       norm, norm_key, load_json, atomic_write_json
     db.py, catalog_provider.py, parser_persistence.py
+    chunking.py, embedding.py   RAG chunks and Ollama embeddings
+    query_parser.py, retrieval.py   question -> structured query -> rule-guided retrieval
   prydwen/       Prydwen parser (parser.py) and acquisition CLI (acquire.py)
   scripts/       Database setup, GenshinDB import/sync, parser preview/persist tools
   database/      SQL schema and migrations
@@ -231,7 +233,39 @@ python -m scripts.embed_chunks --force   # re-embed everything
 
 `OLLAMA_URL` and `EMBEDDING_MODEL` can be set in `.env` (see `.env.example`); the defaults are `http://localhost:11434` and `qwen3-embedding:0.6b`. Queries must be embedded with `OllamaEmbedder.embed_query` (it adds the Qwen3 query instruction) and documents with `embed_documents`. The HNSW index in `database/pgvector.sql` covers this model only; a query uses it when it repeats `embedding::vector(1024)` and filters on `embedding_model`.
 
-### 5.4 Full setup from an empty database
+### 5.4 Retrieval with rules
+
+`kb/retrieval.py` retrieves the chunks for one question; `kb/query_parser.py` first turns the question into a structured `RetrievalQuery` (character, role, team, topic, conditions, mentioned items, intent). Try it with:
+
+```powershell
+python -m scripts.retrieve "nahida pakai artifact apa kalau teman sudah pakai deepwood"
+python -m scripts.retrieve "raiden reaction dps lunar senjata apa" --compare   # with vs without rules
+python -m scripts.retrieve "..." --json                                       # full result, as the API will return it
+```
+
+The query parser is Groq (`openai/gpt-oss-120b`) when `GROQ_API_KEY` is set in `.env`, otherwise a keyword parser (`--parser offline|groq` forces one). Groq failures fall back to the keyword parser. The character name is always checked by rule V3, never trusted from the LLM.
+
+Rules run in this order (`RULES` in `kb/retrieval.py`); each one writes a line to the result's rule trace:
+
+| Rule | What it does |
+|---|---|
+| V1 scope | out-of-scope intent (damage calculation, account analysis) → `out_of_scope` |
+| V2 clarification | no character named → `needs_clarification` |
+| V3 character | exact name, alias, unique word or typo → canonical name; otherwise `invalid_character` |
+| V4 data available | no embedded chunks for the character → `data_unavailable`; otherwise loads its chunks (F1 character filter, in SQL) |
+| V5 role | requested role not among the character's artifact profiles → `constraint_not_met` |
+| F2 role filter | drops artifact chunks of other roles |
+| F3 team filter | keeps only the weapon table of the requested team, when it exists |
+| PGVECTOR | cosine similarity between the question and each remaining chunk |
+| F4 topic / item | +0.25 for chunks of the asked topic (weapon, artifact, main stats), +0.15 for chunks naming a mentioned item |
+| C1 condition met | +0.15 and `promoted` when a chunk's condition tag matches the user's conditions |
+| C2 condition unmet | note "only if ..."; −0.05 for non-primary, unpromoted chunks |
+| C3 budget | for F2P / early game, notes the budget-friendly weapons of each weapon table |
+| C4 conflict | −0.20 and a note when a chunk contradicts a stated condition (`no_other_holder` vs `deepwood_covered`) |
+
+V1–V5 stop before pgvector is queried. The top `k = 6` chunks by score are returned with their notes, the rule trace and `allowed_items` (weapon and artifact names in the chunks, for checking the generated answer). A chunk's reaction tags are alternatives (`[aggravate, hyperbloom]` = either team); its situation tags must all hold. `Retriever.retrieve(query, use_rules=False)` is the baseline: plain pgvector top-k over all chunks.
+
+### 5.5 Full setup from an empty database
 
 ```powershell
 docker compose up -d
@@ -268,10 +302,12 @@ Implemented in this version:
 - Offline loading of the 10 fixture characters (`scripts.load_fixtures`)
 - Chunk generation into `document_chunks` with retrieval metadata (`kb/chunking.py`, `scripts.build_chunks`)
 - Embedding generation with Ollama `qwen3-embedding:0.6b` and pgvector storage with an HNSW index (`kb/embedding.py`, `scripts.embed_chunks`)
+- Query parsing with Groq or keywords (`kb/query_parser.py`) and rule-guided retrieval (`kb/retrieval.py`, `scripts.retrieve`)
 
 Not implemented yet:
 
-- Retrieval module with rule-based validation and filtering (character, build profile, team context, condition tags)
-- Chat API / response generation
+- Response generation with Groq and a grounding check
+- Chat API
+- Retrieval evaluation set (recall@k with and without rules)
 
 Chunks are built from current parser runs regardless of semantic review status (all runs are still `pending`); retrieval should join `parser_runs` to read the review status rather than copying it into chunk metadata.
