@@ -1,0 +1,260 @@
+[
+  {
+    "chunk_id": 101,
+    "parser_run_id": 1,
+    "character_id": 10,
+    "character_name": "Raiden Shogun",
+    "chunk_index": 0,
+    "chunk_type": "weapon_recommendation",
+    "section_title": "Build > Weapons (Main DPS)",
+    "build_profile": "Main DPS",
+    "build_context_type": "budget",
+    "build_context_value": "any",
+    "content": "Raiden Shogun Main DPS weapons: Rank 1 Engulfing Lightning (signature, best personal damage and Energy Recharge). Rank 2 Staff of Homa (strong CRIT DMG polearm). Rank 3 \"The Catch\" (default F2P option with strong Burst DMG and CRIT Rate). Rank 4 Favonius Lance (F2P energy support option, lower personal damage).",
+    "similarity_score": 0.84,
+    "metadata": {
+      "schema_version": "1.0",
+      "category": "weapon",
+      "source_section": "Build > Weapons",
+      "source_url": "https://www.prydwen.gg/genshin-impact/characters/raiden-shogun",
+      "recommendations": [
+        {
+          "entity_type": "weapon",
+          "canonical_id": 1001,
+          "canonical_name": "Engulfing Lightning",
+          "rank": 1,
+          "classification": "primary",
+          "reason": "Signature weapon providing massive Energy Recharge and top personal damage.",
+          "condition": null
+        },
+        {
+          "entity_type": "weapon",
+          "canonical_id": 1002,
+          "canonical_name": "Staff of Homa",
+          "rank": 2,
+          "classification": "alternative",
+          "reason": "High CRIT DMG stat stick performing closely behind signature.",
+          "condition": null
+        },
+        {
+          "entity_type": "weapon",
+          "canonical_id": 1003,
+          "canonical_name": "The Catch",
+          "rank": 3,
+          "classification": "f2p",
+          "reason": "Default F2P polearm boosting Elemental Burst DMG and CRIT Rate.",
+          "condition": "F2P option obtainable via fishing."
+        },
+        {
+          "entity_type": "weapon",
+          "canonical_id": 1004,
+          "canonical_name": "Favonius Lance",
+          "rank": 4,
+          "classification": "f2p",
+          "reason": "Passive generates extra Energy particles for teamwide Energy restoration.",
+          "condition": "Lower personal damage; best when team needs extra Energy."
+        }
+      ]
+    }
+  },
+  {
+    "chunk_id": 102,
+    "parser_run_id": 1,
+    "character_id": 10,
+    "character_name": "Raiden Shogun",
+    "chunk_index": 1,
+    "chunk_type": "weapon_recommendation",
+    "section_title": "Build > Weapons (Main DPS F2P)",
+    "build_profile": "Main DPS",
+    "build_context_type": "budget",
+    "build_context_value": "F2P",
+    "content": "Raiden Shogun Main DPS free-to-play weapons: Rank 3 \"The Catch\" is her default F2P option. Rank 4 Favonius Lance is an F2P energy support alternative.",
+    "similarity_score": 0.96,
+    "metadata": {
+      "schema_version": "1.0",
+      "category": "weapon",
+      "source_section": "Build > Weapons",
+      "source_url": "https://www.prydwen.gg/genshin-impact/characters/raiden-shogun",
+      "recommendations": [
+        {
+          "entity_type": "weapon",
+          "canonical_id": 1003,
+          "canonical_name": "The Catch",
+          "rank": 3,
+          "classification": "f2p",
+          "reason": "Default F2P polearm boosting Elemental Burst DMG and CRIT Rate.",
+          "condition": "F2P option obtainable via fishing."
+        },
+        {
+          "entity_type": "weapon",
+          "canonical_id": 1004,
+          "canonical_name": "Favonius Lance",
+          "rank": 4,
+          "classification": "f2p",
+          "reason": "Passive generates extra Energy particles for teamwide Energy restoration.",
+          "condition": "Lower personal damage; best when team needs extra Energy."
+        }
+      ]
+    }
+  },
+  {
+    "chunk_id": 103,
+    "parser_run_id": 1,
+    "character_id": 10,
+    "character_name": "Raiden Shogun",
+    "chunk_index": 2,
+    "chunk_type": "artifact_recommendation",
+    "section_title": "Build > Artifacts (Main DPS)",
+    "build_profile": "Main DPS",
+    "build_context_type": null,
+    "build_context_value": null,
+    "content": "Raiden Shogun Main DPS artifacts: Rank 1 Emblem of Severed Fate (capitalizes on high Energy Recharge). Rank 2 Gilded Dreams (for on-field Hyperbloom or Aggravate teams).",
+    "similarity_score": 0.91,
+    "metadata": {
+      "schema_version": "1.0",
+      "category": "artifact",
+      "source_section": "Build > Artifacts (Main DPS)",
+      "source_url": "https://www.prydwen.gg/genshin-impact/characters/raiden-shogun",
+      "recommendations": [
+        {
+          "entity_type": "artifact",
+          "canonical_id": 2001,
+          "canonical_name": "Emblem of Severed Fate",
+          "rank": 1,
+          "classification": "primary",
+          "reason": "Raiden's best option, capitalizing on the high amounts of Energy Recharge she builds.",
+          "condition": null
+        },
+        {
+          "entity_type": "artifact",
+          "canonical_id": 2002,
+          "canonical_name": "Gilded Dreams",
+          "rank": 2,
+          "classification": "alternative",
+          "reason": "A great artifact set for on-field Hyperbloom or Aggravate teams.",
+          "condition": "Only for on-field Hyperbloom or Aggravate teams."
+        }
+      ]
+    }
+  },
+  {
+    "chunk_id": 104,
+    "parser_run_id": 1,
+    "character_id": 10,
+    "character_name": "Raiden Shogun",
+    "chunk_index": 3,
+    "chunk_type": "artifact_recommendation",
+    "section_title": "Build > Artifacts (Reaction DPS)",
+    "build_profile": "Reaction DPS",
+    "build_context_type": null,
+    "build_context_value": null,
+    "content": "Raiden Shogun Reaction DPS artifacts: Rank 1 Flower of Paradise Lost (best for Hyperbloom damage provided allies cover supportive sets). Rank 2 Deepwood Memories (if no better holders are available).",
+    "similarity_score": 0.89,
+    "metadata": {
+      "schema_version": "1.0",
+      "category": "artifact",
+      "source_section": "Build > Artifacts (Reaction DPS)",
+      "source_url": "https://www.prydwen.gg/genshin-impact/characters/raiden-shogun",
+      "recommendations": [
+        {
+          "entity_type": "artifact",
+          "canonical_id": 2003,
+          "canonical_name": "Flower of Paradise Lost",
+          "rank": 1,
+          "classification": "primary",
+          "reason": "Raiden's best set bar none for her Hyperbloom damage.",
+          "condition": "Provided that her allies have other supportive sets covered."
+        },
+        {
+          "entity_type": "artifact",
+          "canonical_id": 2004,
+          "canonical_name": "Deepwood Memories",
+          "rank": 2,
+          "classification": "alternative",
+          "reason": "Provides Dendro RES shred for Hyperbloom teams.",
+          "condition": "Best option if no better holders are available on the team."
+        }
+      ]
+    }
+  },
+  {
+    "chunk_id": 201,
+    "parser_run_id": 2,
+    "character_id": 20,
+    "character_name": "Furina",
+    "chunk_index": 0,
+    "chunk_type": "artifact_recommendation",
+    "section_title": "Build > Artifacts (Support)",
+    "build_profile": "Support",
+    "build_context_type": null,
+    "build_context_value": null,
+    "content": "Furina Support artifacts: Rank 1 Golden Troupe (best option for personal off-field damage). Rank 2 Tenacity of the Millelith (often best option if the team's primary DPS scales with ATK).",
+    "similarity_score": 0.93,
+    "metadata": {
+      "schema_version": "1.0",
+      "category": "artifact",
+      "source_section": "Build > Artifacts",
+      "source_url": "https://www.prydwen.gg/genshin-impact/characters/furina",
+      "recommendations": [
+        {
+          "entity_type": "artifact",
+          "canonical_id": 2005,
+          "canonical_name": "Golden Troupe",
+          "rank": 1,
+          "classification": "primary",
+          "reason": "Furina's undisputed best option for personal off-field Skill damage.",
+          "condition": "May be outdone if the team's primary DPS strongly benefits from Tenacity of the Millelith."
+        },
+        {
+          "entity_type": "artifact",
+          "canonical_id": 2006,
+          "canonical_name": "Tenacity of the Millelith",
+          "rank": 2,
+          "classification": "alternative",
+          "reason": "Buffs team ATK% reliably through Furina's off-field Skill hits.",
+          "condition": "When the team's primary DPS makes good use of ATK% buffs."
+        }
+      ]
+    }
+  },
+  {
+    "chunk_id": 202,
+    "parser_run_id": 2,
+    "character_id": 20,
+    "character_name": "Furina",
+    "chunk_index": 1,
+    "chunk_type": "weapon_recommendation",
+    "section_title": "Build > Weapons (Support)",
+    "build_profile": "Support",
+    "build_context_type": "budget",
+    "build_context_value": "F2P",
+    "content": "Furina Support weapons: Rank 1 Splendor of Tranquil Waters (best personal damage). Rank 2 Favonius Sword (F2P/4-star option helping with extremely high Energy Recharge requirements).",
+    "similarity_score": 0.90,
+    "metadata": {
+      "schema_version": "1.0",
+      "category": "weapon",
+      "source_section": "Build > Weapons",
+      "source_url": "https://www.prydwen.gg/genshin-impact/characters/furina",
+      "recommendations": [
+        {
+          "entity_type": "weapon",
+          "canonical_id": 1005,
+          "canonical_name": "Splendor of Tranquil Waters",
+          "rank": 1,
+          "classification": "primary",
+          "reason": "Furina's best option for personal damage.",
+          "condition": null
+        },
+        {
+          "entity_type": "weapon",
+          "canonical_id": 1006,
+          "canonical_name": "Favonius Sword",
+          "rank": 2,
+          "classification": "f2p",
+          "reason": "Helps meet Furina's extremely high Energy Recharge requirements while batterying the team.",
+          "condition": "Especially valuable when Furina is the sole Hydro unit."
+        }
+      ]
+    }
+  }
+]

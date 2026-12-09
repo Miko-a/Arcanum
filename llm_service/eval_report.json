@@ -1,0 +1,130 @@
+{
+  "summary": {
+    "total_scenarios": 10,
+    "grounded_runs": 7,
+    "grounded_item_accuracy": 0.714,
+    "citation_correctness": 1.0,
+    "ranking_preservation": 0.857,
+    "condition_preservation": 1.0,
+    "abstention_accuracy": 1.0,
+    "hallucinated_item_count": 1,
+    "avg_generation_latency_ms": 2688.96,
+    "avg_total_response_time_ms": 7437.88
+  },
+  "results": [
+    {
+      "id": 1,
+      "question": "Weapon F2P untuk Raiden Main DPS apa?",
+      "expected_status": "success",
+      "actual_status": "success",
+      "used_fallback": false,
+      "grounding_passed": true,
+      "grounding_issues": [],
+      "total_latency_ms": 6249.69,
+      "answer_preview": "Berdasarkan data dari Prydwen.gg, berikut adalah rekomendasi senjata F2P untuk Raiden Shogun dengan profil build **Main DPS**:\n\n1. **The Catch** (Rank 3)\n   *   **Alasan:** Merupakan opsi F2P default "
+    },
+    {
+      "id": 2,
+      "question": "Artifact yang cocok untuk Furina Support?",
+      "expected_status": "success",
+      "actual_status": "success",
+      "used_fallback": false,
+      "grounding_passed": true,
+      "grounding_issues": [],
+      "total_latency_ms": 1223.78,
+      "answer_preview": "Untuk peran **Support**, berikut adalah rekomendasi set artifact terbaik untuk Furina berdasarkan data Prydwen:\n\n1.  **Golden Troupe** (Rank 1)\n    *   **Alasan:** Pilihan terbaik yang tak terbantahka"
+    },
+    {
+      "id": 3,
+      "question": "Kasih rekomendasi senjata Raiden.",
+      "expected_status": "success",
+      "actual_status": "success",
+      "used_fallback": false,
+      "grounding_passed": true,
+      "grounding_issues": [],
+      "total_latency_ms": 1336.39,
+      "answer_preview": "Berikut adalah rekomendasi senjata untuk **Raiden Shogun** sebagai Main DPS, berdasarkan data dari Prydwen.gg:\n\n1. **Engulfing Lightning** (Rank 1)\n   *   **Alasan:** Senjata signature yang memberikan"
+    },
+    {
+      "id": 4,
+      "question": "Apa alternatif weapon selain pilihan pertama untuk Raiden Main DPS?",
+      "expected_status": "success",
+      "actual_status": "success",
+      "used_fallback": false,
+      "grounding_passed": true,
+      "grounding_issues": [],
+      "total_latency_ms": 1257.48,
+      "answer_preview": "Berikut adalah alternatif senjata untuk Raiden Shogun sebagai Main DPS, diurutkan berdasarkan prioritas (Rank) setelah pilihan utama (Engulfing Lightning):\n\n1. **Staff of Homa** (Rank 2)\n   *   **Alas"
+    },
+    {
+      "id": 5,
+      "question": "Kenapa Emblem of Severed Fate direkomendasikan untuk Raiden Main DPS?",
+      "expected_status": "success",
+      "actual_status": "ungrounded",
+      "used_fallback": true,
+      "grounding_passed": false,
+      "grounding_issues": [
+        "Hallucinated items outside retrieved context: ['Emblem of Severed Fate']"
+      ],
+      "total_latency_ms": 15595.1,
+      "answer_preview": "Rekomendasi Build Raiden Shogun (Role: Main DPS):\n\n- [Weapon] Rank 1 - Engulfing Lightning: Signature weapon providing massive Energy Recharge and top personal damage.\n- [Weapon] Rank 2 - Staff of Hom"
+    },
+    {
+      "id": 6,
+      "question": "Rekomendasi weapon untuk Kaeya Main DPS apa?",
+      "expected_status": "insufficient_context",
+      "actual_status": "insufficient_context",
+      "used_fallback": false,
+      "grounding_passed": null,
+      "grounding_issues": [],
+      "total_latency_ms": 19918.41,
+      "answer_preview": "Informasi rekomendasi untuk 'Kaeya' (role: Main DPS) tidak ditemukan pada basis pengetahuan saat ini."
+    },
+    {
+      "id": 7,
+      "question": "Build artifact Raiden apa yang bagus?",
+      "expected_status": "success",
+      "actual_status": "ungrounded",
+      "used_fallback": true,
+      "grounding_passed": false,
+      "grounding_issues": [
+        "Ranking order inverted: 'Gilded Dreams' (rank 2) appeared before 'Flower of Paradise Lost' (rank 1)."
+      ],
+      "total_latency_ms": 8645.86,
+      "answer_preview": "Rekomendasi Build Raiden Shogun (Role: Main DPS, Reaction DPS):\n\n- [Artifact] Rank 1 - Emblem of Severed Fate: Raiden's best option, capitalizing on the high amounts of Energy Recharge she builds.\n- ["
+    },
+    {
+      "id": 8,
+      "question": "Yang bagus buat DPS apa ya?",
+      "expected_status": "invalid_query",
+      "actual_status": "invalid_query",
+      "used_fallback": false,
+      "grounding_passed": null,
+      "grounding_issues": [],
+      "total_latency_ms": 3963.14,
+      "answer_preview": "Mohon sebutkan nama karakter Genshin Impact yang ingin Anda cari rekomendasinya."
+    },
+    {
+      "id": 9,
+      "question": "Tolong hitung damage rotasi tim Raiden C2 dan jelaskan constellation-nya.",
+      "expected_status": "invalid_query",
+      "actual_status": "invalid_query",
+      "used_fallback": false,
+      "grounding_passed": null,
+      "grounding_issues": [],
+      "total_latency_ms": 12625.52,
+      "answer_preview": "Permintaan berada di luar cakupan Arcanum. Saat ini sistem hanya melayani rekomendasi artifact dan weapon berdasarkan data Prydwen.gg."
+    },
+    {
+      "id": 10,
+      "question": "Artifact untuk Raiden Reaction DPS apa?",
+      "expected_status": "success",
+      "actual_status": "success",
+      "used_fallback": false,
+      "grounding_passed": true,
+      "grounding_issues": [],
+      "total_latency_ms": 3563.4,
+      "answer_preview": "Untuk build **Raiden Shogun** sebagai **Reaction DPS**, berikut adalah rekomendasi set artifact berdasarkan data Prydwen:\n\n1.  **Flower of Paradise Lost** (Rank 1)\n    *   **Alasan:** Ini adalah set t"
+    }
+  ]
+}
