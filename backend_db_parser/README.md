@@ -85,7 +85,7 @@ python -m scripts.load_json
 python -m scripts.migrate_database
 ```
 
-`init_database` reports that the database already exists (Docker created it empty); that is expected. It then applies `database/schema.sql` and `database/pgvector.sql` (the `vector` extension and the `chunk_embeddings` table).
+`init_database` reports that the database already exists (Docker created it empty); that is expected. It then applies `database/schema.sql` and `database/pgvector.sql` (the `vector` extension, the `chunk_embeddings` table and its HNSW index). It never drops anything, so rerun it after pulling schema changes — for example, a database created before the HNSW index was added needs `python -m scripts.init_database --with-pgvector` once more.
 
 Check that pgvector is enabled:
 
@@ -188,7 +188,62 @@ For backward compatibility only, a local pre-generated catalog can be selected w
 python -m prydwen.acquire --character "Raiden Shogun" --catalog-source file
 ```
 
-## 5. Test suite
+## 5. RAG: chunks and embeddings
+
+The RAG layer turns the current parser runs into retrieval chunks (`document_chunks`) and stores one vector per chunk (`chunk_embeddings`, pgvector).
+
+### 5.1 Load the 10 fixture characters
+
+Without scraping Prydwen, every team member can load the same 10 characters from the offline fixtures in `tests/fixtures/prydwen/`:
+
+```powershell
+python -m scripts.load_fixtures
+```
+
+This parses each fixture against the PostgreSQL catalog and persists it as a `manual` parser run. The output is deterministic, so rerunning reports `unchanged` instead of creating new runs. The fixtures contain only the Build section of each page (no teams or synergy text).
+
+### 5.2 Build chunks
+
+```powershell
+python -m scripts.build_chunks                          # all current parser runs
+python -m scripts.build_chunks --character "Raiden Shogun" --dry-run   # print, write nothing
+```
+
+| `chunk_type` | One chunk per | Filter columns / metadata |
+|---|---|---|
+| `weapon_overview` | character | `metadata.items` |
+| `weapon_ranking` | weapon table (team view) | `build_context_type='team_view'`, `build_context_value` (e.g. `Vape`); `metadata.items` with rank, refinement, `rarity`, `is_budget_friendly` |
+| `artifact_recommendation` | artifact set per build profile | `build_profile` (e.g. `reaction_dps`); `metadata.classification`, `metadata.condition_tags` (e.g. `sole_electro`, `lunar`) |
+| `main_stats` | character | `metadata.slots` |
+| `stat_priority` | character, when the parser found one | `metadata.expression` |
+
+Each chunk starts with a header such as `Character: Raiden Shogun | Section: Artifact set | Role: Reaction DPS`. The 10 fixtures give 67 chunks. Rerunning leaves unchanged chunks (and their embeddings) in place, and removes chunks of parser runs that are no longer current (`--keep-stale` keeps them).
+
+### 5.3 Embed chunks (Ollama + qwen3-embedding)
+
+Embeddings are computed locally with [Ollama](https://ollama.com/download) and the multilingual `qwen3-embedding:0.6b` model (1024 dimensions, ~640 MB; uses an NVIDIA GPU when available, otherwise the CPU). Install Ollama, then:
+
+```powershell
+ollama pull qwen3-embedding:0.6b
+python -m scripts.embed_chunks           # only chunks without an embedding for this model
+python -m scripts.embed_chunks --force   # re-embed everything
+```
+
+`OLLAMA_URL` and `EMBEDDING_MODEL` can be set in `.env` (see `.env.example`); the defaults are `http://localhost:11434` and `qwen3-embedding:0.6b`. Queries must be embedded with `OllamaEmbedder.embed_query` (it adds the Qwen3 query instruction) and documents with `embed_documents`. The HNSW index in `database/pgvector.sql` covers this model only; a query uses it when it repeats `embedding::vector(1024)` and filters on `embedding_model`.
+
+### 5.4 Full setup from an empty database
+
+```powershell
+docker compose up -d
+python -m scripts.init_database --with-pgvector
+python -m scripts.load_json
+python -m scripts.migrate_database
+python -m scripts.load_fixtures
+python -m scripts.build_chunks
+python -m scripts.embed_chunks
+```
+
+## 6. Test suite
 
 Run the whole suite (database backend, provider and the Prydwen parser regression tests in `tests/prydwen/`):
 
@@ -200,7 +255,7 @@ python -m pytest -q
 
 The parser's original regression fixtures are offline snapshots. They do not scrape Prydwen.
 
-## 6. Current integration boundary
+## 7. Current integration boundary
 
 Implemented in this version:
 
@@ -210,11 +265,13 @@ Implemented in this version:
 - Idempotent reuse of an identical current parser run
 - Offline parser smoke-test script with optional database persistence
 - Existing Prydwen acquisition, raw HTML, and local JSON output flow
+- Offline loading of the 10 fixture characters (`scripts.load_fixtures`)
+- Chunk generation into `document_chunks` with retrieval metadata (`kb/chunking.py`, `scripts.build_chunks`)
+- Embedding generation with Ollama `qwen3-embedding:0.6b` and pgvector storage with an HNSW index (`kb/embedding.py`, `scripts.embed_chunks`)
 
 Not implemented yet:
 
-- Document chunk generation into `document_chunks`
-- Embedding generation and pgvector storage
-- Retrieval API / hybrid retrieval
+- Retrieval module with rule-based validation and filtering (character, build profile, team context, condition tags)
+- Chat API / response generation
 
-Parser JSON persistence and entity-mention persistence are separate from RAG chunking. The next backend step is to build reviewed/grounded document chunks from the persisted parser output; embeddings and retrieval should follow after the chunk schema and content strategy are confirmed.
+Chunks are built from current parser runs regardless of semantic review status (all runs are still `pending`); retrieval should join `parser_runs` to read the review status rather than copying it into chunk metadata.
