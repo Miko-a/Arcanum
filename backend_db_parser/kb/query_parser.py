@@ -26,7 +26,7 @@ from kb.paths import ROOT
 from kb.retrieval import (
     CONDITIONS,
     INTENTS,
-    PROFILES,
+    ROLES,
     TEAMS,
     TOPICS,
     NameResolver,
@@ -46,10 +46,13 @@ class QueryParserError(RuntimeError):
 # Offline keyword parser
 # ---------------------------------------------------------------------------
 
-PROFILE_PATTERNS = (
-    ("reaction_dps", r"reaction[ _-]?dps|dps reaksi"),
-    ("main_dps", r"main[ _-]?dps|hyper ?carry|on[ -]?field"),
-    ("support", r"\bsupport\b|\bsupp\b|off[ -]?field|sub[ -]?dps"),
+# Roles as in Prydwen's tier list. Prydwen's "Reaction DPS" builds (Raiden) are
+# Damage Support in the tier list. A bare "support" means either support role.
+ROLE_PATTERNS = (
+    ("pure_support", r"pure[ _-]?support|\bhealer\b|\bshielder\b|\bsustain\b|\bpenyembuh\b"),
+    ("damage_support", r"damage[ _-]?support|sub[ -]?dps|off[ -]?field|reaction[ _-]?dps|dps reaksi"),
+    ("on_field_dps", r"main[ _-]?dps|on[ -]?field|hyper ?carry"),
+    ("support", r"\bsupport\b|\bsupp?\b"),
 )
 TEAM_PATTERNS = (
     ("durincole", r"durincole"),
@@ -89,6 +92,7 @@ STOPWORDS = {
     "senjata", "terbaik", "bagus", "paling", "sudah", "udah", "saya", "aku", "gimana", "bagaimana",
     "rekomendasi", "karakter", "char", "set", "stat", "early", "game", "pemula", "f2p", "reaction",
     "baru", "ini", "itu", "lain", "murah", "gratis", "bintang", "lunar", "vape", "melt", "overload",
+    "healer", "shielder", "sustain", "damage", "field", "carry",
 }
 
 
@@ -97,6 +101,14 @@ def _first(patterns: tuple[tuple[str, str], ...], text: str) -> Optional[str]:
         if re.search(pattern, text):
             return value
     return None
+
+
+def _role(text: str) -> Optional[str]:
+    """The one role named in ``text``; None if none or several ("main dps vs support")."""
+    found = {value for value, pattern in ROLE_PATTERNS if re.search(pattern, text)}
+    if found & {"damage_support", "pure_support"}:
+        found.discard("support")  # "damage support" also contains the word "support"
+    return found.pop() if len(found) == 1 else None
 
 
 def parse_query_offline(
@@ -122,7 +134,7 @@ def parse_query_offline(
             if named and named.group(1) not in STOPWORDS:
                 query.character = named.group(1)
 
-    query.build_profile = _first(PROFILE_PATTERNS, lower)
+    query.role = _role(lower)
     query.team = _first(TEAM_PATTERNS, lower)
     query.conditions = {value for value, pattern in CONDITION_PATTERNS if re.search(pattern, lower)}
     teammate_deepwood = bool(re.search(DEEPWOOD_TEAMMATE, lower))
@@ -159,7 +171,9 @@ Questions are usually in Indonesian. Do not answer the question and do not recom
 
 Return one JSON object with exactly these keys:
 - "character": the character name the user wrote (full official name if you are sure), or null if no character is named. Never guess a character that is not named.
-- "build_profile": one of {list(PROFILES)} or null. "main dps"/"on-field"/"hypercarry" = main_dps; "reaction dps" = reaction_dps; "support"/"sub-dps"/"off-field" = support.
+- "role": one of {list(ROLES)} or null, the role the user asks about (roles of Prydwen's tier list).
+  "main dps"/"on-field"/"hypercarry" = on_field_dps; "sub-dps"/"off-field"/"damage support"/"reaction dps" = damage_support;
+  "healer"/"shielder"/"sustain"/"pure support" = pure_support; a bare "support" = support. null if no role or several roles are named.
 - "team": one of {list(TEAMS)} or null.
 - "topic": "weapon" if the question is only about weapons, "artifact" if only about artifact sets, "main_stats" if only about main stats or stat priority; null if about several parts or the whole build.
 - "conditions": list with zero or more of {list(CONDITIONS)}.
@@ -199,7 +213,7 @@ def query_from_llm_json(text: str, data: dict[str, Any], items: Optional[NameRes
     query = RetrievalQuery(
         text=text,
         character=character.strip() if isinstance(character, str) and character.strip() else None,
-        build_profile=pick("build_profile", PROFILES),
+        role=pick("role", ROLES),
         team=pick("team", TEAMS),
         topic=pick("topic", TOPICS),
         conditions={c for c in conditions if isinstance(c, str) and c in CONDITIONS},

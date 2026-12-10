@@ -4,9 +4,11 @@ Input is a structured ``RetrievalQuery`` (see ``kb.query_parser``); output is a
 ``RetrievalResult`` with the chunks for the LLM, notes, and a rule trace.
 
   Gates      V1 scope, V2 clarification, V3 character validation,
-             V4 data available, V5 requested role exists.
+             V4 data available, V5 the character has the requested role
+             (Prydwen tier list; guide tabs when the character is not listed).
              Any gate can stop retrieval before pgvector is used.
-  Filters    F1 character (in SQL), F2 role, F3 team weapon table.
+  Filters    F1 character (in SQL), F2 artifact profiles (guide tabs) for the
+             role, F3 team weapon table.
   Ranking    pgvector cosine similarity, then F4 topic and item priority.
   Conditions C1 promote chunks whose condition the user meets,
              C2 note conditions the user did not mention,
@@ -27,9 +29,13 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Optional, Protocol, Sequence
 
 from kb.utils import norm_key
+from prydwen.tier_list import ROLE_LABELS as TIER_ROLE_LABELS
+from prydwen.tier_list import ROLES as TIER_ROLES
 
 DEFAULT_K = 6
 
+# Artifact profiles are the guide's tab labels (chunk build_profile). Known ones
+# are listed for ordering and labels; any other tab label still works.
 PROFILES = ("main_dps", "reaction_dps", "support", "general")
 PROFILE_LABELS = {
     "main_dps": "Main DPS",
@@ -37,6 +43,17 @@ PROFILE_LABELS = {
     "support": "Support",
     "general": "General",
 }
+# Guide tab words for on-field and off-field builds. Other tab labels
+# (e.g. "source_profile_2") are not tied to a role.
+ON_FIELD_TAB = re.compile(r"main|on_field|carry|driver")
+OFF_FIELD_TAB = re.compile(r"support|sub|off_field|reaction|enabler")
+
+# Roles come from Prydwen's tier list. "support" is the user's word for either
+# support role ("furina support" = Damage Support, "nahida support" = Pure Support).
+ROLES = (*TIER_ROLES, "support")
+ROLE_LABELS = {**TIER_ROLE_LABELS, "support": "Support (Damage Support atau Pure Support / Sustain)"}
+ROLE_MEMBERS = {role: {role} for role in TIER_ROLES} | {"support": {"damage_support", "pure_support"}}
+OFF_FIELD_ROLES = {"damage_support", "pure_support"}
 TOPICS = ("weapon", "artifact", "main_stats")
 TOPIC_CHUNK_TYPES = {
     "weapon": {"weapon_overview", "weapon_ranking"},
@@ -155,7 +172,7 @@ class RetrievalQuery:
 
     text: str
     character: Optional[str] = None
-    build_profile: Optional[str] = None
+    role: Optional[str] = None  # one of ROLES
     team: Optional[str] = None
     topic: Optional[str] = None
     conditions: set[str] = field(default_factory=set)
@@ -172,7 +189,7 @@ class RetrievalQuery:
         return {
             "text": self.text,
             "character": self.character,
-            "build_profile": self.build_profile,
+            "role": self.role,
             "team": self.team,
             "topic": self.topic,
             "conditions": sorted(self.conditions),
@@ -181,6 +198,37 @@ class RetrievalQuery:
             "parser": self.parser,
             "parser_note": self.parser_note,
         }
+
+
+def profile_label(profile: str) -> str:
+    """Label of a guide tab: "main_dps" -> "Main DPS", unknown keys -> "Off Field"."""
+    return PROFILE_LABELS.get(profile) or profile.replace("_", " ").title()
+
+
+def _profile_order(profile: str) -> tuple[int, str]:
+    return (PROFILES.index(profile) if profile in PROFILES else len(PROFILES), profile)
+
+
+def _join(labels: Iterable[str]) -> str:
+    labels = list(labels)
+    return labels[0] if len(labels) == 1 else ", ".join(labels[:-1]) + " dan " + labels[-1]
+
+
+@dataclass(frozen=True)
+class CharacterRole:
+    """One role of a character in Prydwen's tier list."""
+
+    role: str
+    tier: str
+    tags: tuple[str, ...] = ()
+
+    @property
+    def label(self) -> str:
+        """For messages, e.g. "Damage Support (T2, reaction)"."""
+        return f"{ROLE_LABELS.get(self.role, self.role)} ({', '.join((self.tier, *self.tags))})"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"role": self.role, "tier": self.tier, "tags": list(self.tags)}
 
 
 @dataclass
@@ -266,7 +314,9 @@ class RetrievalResult:
     message: Optional[str] = None
     character: Optional[str] = None
     character_match: Optional[dict[str, Any]] = None
-    build_profile: Optional[str] = None
+    role: Optional[str] = None  # requested role, once V5 accepted it
+    character_roles: list[CharacterRole] = field(default_factory=list)  # from the tier list
+    build_profiles: list[str] = field(default_factory=list)  # artifact profiles kept by F2
     team_view: Optional[str] = None
     available_profiles: list[str] = field(default_factory=list)
     available_team_views: list[str] = field(default_factory=list)
@@ -287,7 +337,9 @@ class RetrievalResult:
             "query": self.query.to_dict(),
             "character": self.character,
             "character_match": self.character_match,
-            "build_profile": self.build_profile,
+            "role": self.role,
+            "character_roles": [role.to_dict() for role in self.character_roles],
+            "build_profiles": self.build_profiles,
             "team_view": self.team_view,
             "available_profiles": self.available_profiles,
             "available_team_views": self.available_team_views,
@@ -418,6 +470,8 @@ class ChunkStore(Protocol):
 
     def chunks_for(self, character: str) -> list[Chunk]: ...
 
+    def roles_for(self, character: str) -> list[CharacterRole]: ...
+
     def similarities(self, query_vector: Sequence[float], chunk_ids: Sequence[int]) -> dict[int, float]: ...
 
     def search_all(self, query_vector: Sequence[float], k: int) -> list[tuple[Chunk, float]]: ...
@@ -487,6 +541,18 @@ class PostgresChunkStore:
                 (character, self.model),
             ).fetchall()
         return [_chunk_from_row(row) for row in rows]
+
+    def roles_for(self, character: str) -> list[CharacterRole]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """SELECT cr.role, cr.tier, cr.tags
+                   FROM character_roles cr
+                   JOIN characters ch ON ch.character_id = cr.character_id
+                   WHERE ch.name = %s""",
+                (character,),
+            ).fetchall()
+        roles = [CharacterRole(row["role"], row["tier"], tuple(row["tags"] or ())) for row in rows]
+        return sorted(roles, key=lambda r: TIER_ROLES.index(r.role) if r.role in TIER_ROLES else len(TIER_ROLES))
 
     def similarities(self, query_vector: Sequence[float], chunk_ids: Sequence[int]) -> dict[int, float]:
         from kb.embedding import to_pgvector
@@ -589,48 +655,116 @@ def v4_data_available(ctx: _Context) -> Outcome:
     ctx.candidates = [ScoredChunk(chunk) for chunk in chunks]
     ctx.result.available_profiles = sorted(
         {c.build_profile for c in chunks if c.chunk_type == "artifact_recommendation" and c.build_profile},
-        key=PROFILES.index,
+        key=_profile_order,
     )
+    ctx.result.build_profiles = list(ctx.result.available_profiles)
     ctx.result.available_team_views = sorted(
         {c.team_view for c in chunks if c.chunk_type == "weapon_ranking" and c.team_view}
     )
+    ctx.result.character_roles = ctx.store.roles_for(ctx.result.character)
     return "passed", f"{len(chunks)} chunk tersedia untuk {ctx.result.character} (F1: filter karakter)."
 
 
+def _tab_roles(profile: str, character_roles: set[str]) -> set[str]:
+    """Roles a guide tab is written for.
+
+    "general" covers every role. An on-field tab ("main_dps") is On-Field DPS.
+    An off-field tab ("support", "reaction_dps") is the off-field role the
+    character has in the tier list: Mavuika's "Support" tab is Damage Support.
+    Unknown tab labels get no role.
+    """
+    if profile == "general":
+        return set(TIER_ROLES)
+    if ON_FIELD_TAB.search(profile):
+        return {"on_field_dps"}
+    if OFF_FIELD_TAB.search(profile):
+        return (OFF_FIELD_ROLES & character_roles) or set(OFF_FIELD_ROLES)
+    return set()
+
+
 def v5_role(ctx: _Context) -> Outcome:
-    wanted = ctx.query.build_profile
-    available = ctx.result.available_profiles
+    wanted = ctx.query.role
     if not wanted:
         return "skipped", "Role tidak disebut."
-    if not available or wanted in available:
-        ctx.result.build_profile = wanted
-        return "passed", f"Role {PROFILE_LABELS.get(wanted, wanted)} tersedia."
-    labels = ", ".join(PROFILE_LABELS.get(p, p) for p in available)
+    members = ROLE_MEMBERS.get(wanted, {wanted})
+    label = ROLE_LABELS.get(wanted, wanted)
+    character = ctx.result.character
+    known = ctx.result.character_roles
+
+    if known:
+        matched = [role for role in known if role.role in members]
+        if not matched:
+            return ctx.stop(
+                "constraint_not_met",
+                f"Di tier list Prydwen, {character} hanya {_join(r.label for r in known)}; bukan {label}.",
+            )
+        ctx.result.role = wanted
+        return "passed", f"Tier list Prydwen: {character} adalah {_join(r.label for r in matched)}."
+
+    # Not in the tier list (new character, or tier list not synced): use the guide tabs.
+    profiles = ctx.result.available_profiles
+    specific = [p for p in profiles if p != "general" and _tab_roles(p, set()) & members]
+    if specific:
+        ctx.result.role = wanted
+        return "passed", f"{character} tidak ada di tier list; guide punya profil {_join(map(profile_label, specific))}."
+    if not profiles or "general" in profiles:
+        ctx.result.role = wanted
+        ctx.result.notes.append(
+            f"Role {label} untuk {character} tidak bisa diverifikasi: karakter tidak ada di tier list Prydwen "
+            "dan guide-nya tidak memisahkan build per role."
+        )
+        return "not_met", f"{character} tidak ada di tier list; role {label} tidak bisa diverifikasi."
     return ctx.stop(
         "constraint_not_met",
-        f"Guide {ctx.result.character} tidak punya profil {PROFILE_LABELS.get(wanted, wanted)}; "
-        f"profil yang tersedia: {labels}.",
+        f"Guide {character} tidak punya profil untuk {label}; "
+        f"profil yang tersedia: {_join(map(profile_label, profiles))}.",
     )
 
 
 def f2_role(ctx: _Context) -> Outcome:
-    wanted = ctx.result.build_profile
+    wanted = ctx.result.role
+    profiles = ctx.result.available_profiles
+    character = ctx.result.character
     if not wanted:
-        if len(ctx.result.available_profiles) > 1:
-            labels = ", ".join(PROFILE_LABELS.get(p, p) for p in ctx.result.available_profiles)
+        if len(profiles) > 1:
             ctx.result.notes.append(
-                f"{ctx.result.character} punya beberapa profil artifact ({labels}); role tidak disebut, jadi semuanya dipakai."
+                f"{character} punya beberapa profil artifact ({', '.join(map(profile_label, profiles))}); "
+                "role tidak disebut, jadi semuanya dipakai."
             )
         return "skipped", "Role tidak disebut; semua profil artifact dipakai."
+    if not profiles:
+        return "skipped", "Guide tidak punya profil artifact."
+
+    members = ROLE_MEMBERS.get(wanted, {wanted})
+    have = {role.role for role in ctx.result.character_roles}
+    target = (members & have) or members
+    # "furina support" -> "Damage Support", the role she actually has.
+    label = ROLE_LABELS[next(iter(target))] if len(target) == 1 else ROLE_LABELS.get(wanted, wanted)
+    keep = [p for p in profiles if _tab_roles(p, have) & target]
+    if not keep:
+        ctx.result.notes.append(
+            f"Guide {character} tidak punya profil artifact untuk {label}; "
+            f"semua profil ({', '.join(map(profile_label, profiles))}) dipakai."
+        )
+        return "not_met", f"Tidak ada profil artifact untuk {label}; semua profil dipakai."
+
+    ctx.result.build_profiles = keep
+    if keep == ["general"]:
+        ctx.result.notes.append(
+            f"Guide {character} tidak memisahkan build per role; profil General dipakai untuk {label}."
+        )
     before = len(ctx.candidates)
     ctx.candidates = [
         scored for scored in ctx.candidates
-        if scored.chunk.chunk_type != "artifact_recommendation" or scored.chunk.build_profile == wanted
+        if scored.chunk.chunk_type != "artifact_recommendation"
+        or not scored.chunk.build_profile
+        or scored.chunk.build_profile in keep
     ]
     dropped = before - len(ctx.candidates)
+    kept = _join(map(profile_label, keep))
     if not dropped:
-        return "passed", f"Semua chunk artifact sudah untuk {PROFILE_LABELS.get(wanted, wanted)}."
-    return "fired", f"{dropped} chunk artifact role lain dibuang (sisa {len(ctx.candidates)})."
+        return "passed", f"Profil {kept} dipakai untuk {label}; tidak ada profil lain."
+    return "fired", f"Profil {kept} dipakai untuk {label}; {dropped} chunk artifact profil lain dibuang."
 
 
 def _team_matches(team: str, view: str) -> bool:

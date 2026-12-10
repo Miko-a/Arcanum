@@ -45,13 +45,30 @@ class OfflineParserTests(unittest.TestCase):
     def test_deepwood_held_by_teammate_passive_form(self):
         self.assertIn("deepwood_covered", parse("yae artifact apa, deepwood sudah dipakai teman").conditions)
 
-    def test_profile_team_and_topic(self):
+    def test_role_team_and_topic(self):
         query = parse("raiden reaction dps lunar senjata apa?")
         self.assertEqual(
-            (query.character, query.build_profile, query.team, query.topic),
-            ("raiden", "reaction_dps", "lunar", "weapon"),
+            (query.character, query.role, query.team, query.topic),
+            ("raiden", "damage_support", "lunar", "weapon"),
         )
         self.assertEqual(query.active_conditions(), {"lunar"})
+
+    def test_roles(self):
+        cases = {
+            "build furina support": "support",
+            "nahida supp artifact apa": "support",
+            "arlecchino main dps": "on_field_dps",
+            "mavuika on-field": "on_field_dps",
+            "furina sub dps": "damage_support",
+            "mavuika damage support": "damage_support",
+            "nahida healer": "pure_support",
+            "build pure support nahida": "pure_support",
+            "build raiden": None,
+            "raiden main dps vs support": None,  # several roles: none is chosen
+        }
+        for text, role in cases.items():
+            with self.subTest(text=text):
+                self.assertEqual(parse(text).role, role)
 
     def test_several_topics_means_whole_build(self):
         self.assertIsNone(parse("raiden senjata dan artifact apa").topic)
@@ -90,7 +107,7 @@ class LlmJsonTests(unittest.TestCase):
             "q",
             {
                 "character": " Raiden Shogun ",
-                "build_profile": "Reaction_DPS",
+                "role": "Damage_Support",
                 "team": "freeze",
                 "topic": "everything",
                 "conditions": ["lunar", "made_up", 3],
@@ -100,7 +117,8 @@ class LlmJsonTests(unittest.TestCase):
             ITEMS,
         )
         self.assertEqual(query.character, "Raiden Shogun")
-        self.assertEqual(query.build_profile, "reaction_dps")
+        self.assertEqual(query.role, "damage_support")
+        self.assertIsNone(query_from_llm_json("q", {"role": "main_dps"}).role)  # old vocabulary
         self.assertIsNone(query.team)
         self.assertIsNone(query.topic)
         self.assertEqual(query.conditions, {"lunar"})

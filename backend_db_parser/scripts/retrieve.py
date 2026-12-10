@@ -22,6 +22,8 @@ from kb.retrieval import DEFAULT_K, PostgresChunkStore, RetrievalResult, Retriev
 def _print_result(title: str, result: RetrievalResult) -> None:
     print(f"\n=== {title} ===")
     print(f"Status: {result.status}" + (f" ({result.message})" if result.message else ""))
+    if result.character_roles:
+        print(f"Role di tier list: {', '.join(role.label for role in result.character_roles)}")
     if result.used_rules:
         print("Trace:")
         for step in result.trace:

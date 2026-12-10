@@ -16,6 +16,8 @@ REGISTRY_PATH = DATA_DIR / "acquisition_index.json"
 RATE_LIMIT_PATH = DATA_DIR / "prydwen_rate_limit.json"
 RAW_DIR = DATA_DIR / "raw" / "prydwen"
 PROCESSED_DIR = DATA_DIR / "processed" / "prydwen"
+TIER_LIST_RAW_PATH = RAW_DIR / "tier_list.html"
+TIER_LIST_PROCESSED_PATH = PROCESSED_DIR / "tier_list.json"
 GENSHINDB_DIR = DATA_DIR / "genshindb"
 
 DATABASE_DIR = ROOT / "database"

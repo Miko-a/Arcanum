@@ -20,10 +20,10 @@ backend_db_parser/
   kb/            Database access layer + shared helpers
     paths.py       All filesystem paths (data/, database/, output/, fixtures)
     utils.py       norm, norm_key, load_json, atomic_write_json
-    db.py, catalog_provider.py, parser_persistence.py
+    db.py, catalog_provider.py, parser_persistence.py, character_roles.py
     chunking.py, embedding.py   RAG chunks and Ollama embeddings
     query_parser.py, retrieval.py   question -> structured query -> rule-guided retrieval
-  prydwen/       Prydwen parser (parser.py) and acquisition CLI (acquire.py)
+  prydwen/       Prydwen parser (parser.py), tier list parser (tier_list.py) and acquisition CLI (acquire.py)
   scripts/       Database setup, GenshinDB import/sync, parser preview/persist tools
   database/      SQL schema and migrations
   data/          GenshinDB snapshot, sample catalog and sample Prydwen HTML
@@ -184,6 +184,17 @@ Cached parser JSON is also checked against the current PostgreSQL parser run. An
 
 The acquisition code applies its existing crawl-delay handling between requests. Avoid parallel requests or bulk scraping. Review the site's current terms and robots policy before running broader acquisition.
 
+### 4.1 Character roles from the tier list
+
+Retrieval rule V5 checks a requested role against [Prydwen's tier list](https://www.prydwen.gg/genshin-impact/tier-list), which puts every character in one or more of three roles: On-Field DPS, Damage Support, Pure Support / Sustain. One request reads all characters:
+
+```powershell
+python -m prydwen.acquire --sync-tier-list             # fetch, parse, replace character_roles
+python -m prydwen.acquire --sync-tier-list --reparse   # reparse data/raw/prydwen/tier_list.html, no HTTP
+```
+
+The parsed roles are also written to `data/processed/prydwen/tier_list.json`. Rows go to `character_roles` (character, role, tier such as `T1.5`, tags such as `reaction` or `high app`). Names not in the GenshinDB catalog (the elemental `Traveler` variants) are skipped and listed. A page whose layout no longer parses leaves the saved HTML and the table unchanged. The page shown is the "Overall" tier list.
+
 For backward compatibility only, a local pre-generated catalog can be selected with:
 
 ```powershell
@@ -245,6 +256,10 @@ python -m scripts.retrieve "..." --json                                       # 
 
 The query parser is Groq (`openai/gpt-oss-120b`) when `GROQ_API_KEY` is set in `.env`, otherwise a keyword parser (`--parser offline|groq` forces one). Groq failures fall back to the keyword parser. The character name is always checked by rule V3, never trusted from the LLM.
 
+The role vocabulary is the tier list's: `on_field_dps` ("main dps", "on-field", "hypercarry"), `damage_support` ("sub dps", "off-field", "damage support", "reaction dps"), `pure_support` ("healer", "shielder", "sustain", "pure support"), and `support` for a bare "support", which accepts either support role. A question naming several roles gets no role.
+
+Artifact profiles are the guide's tabs (chunk `build_profile`) and are mapped to roles by F2: `general` covers every role; an on-field tab (`main_dps`) is On-Field DPS; an off-field tab (`support`, `reaction_dps`) is the character's off-field role in the tier list (Mavuika's "Support" tab is Damage Support, Raiden's "Reaction DPS" tab is Damage Support); other tab labels have no role.
+
 Rules run in this order (`RULES` in `kb/retrieval.py`); each one writes a line to the result's rule trace:
 
 | Rule | What it does |
@@ -253,8 +268,8 @@ Rules run in this order (`RULES` in `kb/retrieval.py`); each one writes a line t
 | V2 clarification | no character named → `needs_clarification` |
 | V3 character | exact name, alias, unique word or typo → canonical name; otherwise `invalid_character` |
 | V4 data available | no embedded chunks for the character → `data_unavailable`; otherwise loads its chunks (F1 character filter, in SQL) |
-| V5 role | requested role not among the character's artifact profiles → `constraint_not_met` |
-| F2 role filter | drops artifact chunks of other roles |
+| V5 role | the character does not have the requested role in the tier list (`character_roles`) → `constraint_not_met`. A character missing from the tier list is checked against its guide tabs; a General-only guide passes with a note that the role could not be verified |
+| F2 role filter | keeps the artifact profiles (guide tabs) of the requested role and drops the others; a General-only guide keeps General with a note |
 | F3 team filter | keeps only the weapon table of the requested team, when it exists |
 | PGVECTOR | cosine similarity between the question and each remaining chunk |
 | F4 topic / item | +0.25 for chunks of the asked topic (weapon, artifact, main stats), +0.15 for chunks naming a mentioned item |
@@ -273,9 +288,12 @@ python -m scripts.init_database --with-pgvector
 python -m scripts.load_json
 python -m scripts.migrate_database
 python -m scripts.load_fixtures
+python -m prydwen.acquire --sync-tier-list   # one request to Prydwen
 python -m scripts.build_chunks
 python -m scripts.embed_chunks
 ```
+
+A database created before `character_roles` existed only needs `python -m scripts.init_database --with-pgvector` (it adds missing tables, drops nothing) and the tier list sync.
 
 ## 6. Test suite
 
@@ -302,6 +320,7 @@ Implemented in this version:
 - Offline loading of the 10 fixture characters (`scripts.load_fixtures`)
 - Chunk generation into `document_chunks` with retrieval metadata (`kb/chunking.py`, `scripts.build_chunks`)
 - Embedding generation with Ollama `qwen3-embedding:0.6b` and pgvector storage with an HNSW index (`kb/embedding.py`, `scripts.embed_chunks`)
+- Character roles from Prydwen's tier list (`prydwen/tier_list.py`, `kb/character_roles.py`, `prydwen.acquire --sync-tier-list`)
 - Query parsing with Groq or keywords (`kb/query_parser.py`) and rule-guided retrieval (`kb/retrieval.py`, `scripts.retrieve`)
 
 Not implemented yet:

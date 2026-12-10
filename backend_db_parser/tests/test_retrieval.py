@@ -2,11 +2,11 @@
 
 import unittest
 
-from kb.retrieval import Chunk, NameResolver, RetrievalQuery, Retriever
+from kb.retrieval import CharacterRole, Chunk, NameResolver, RetrievalQuery, Retriever, profile_label
 
 CHARACTERS = [
     "Arlecchino", "Furina", "Hu Tao", "Kaeya", "Kamisato Ayaka", "Kamisato Ayato",
-    "Nahida", "Raiden Shogun", "Yae Miko",
+    "Mavuika", "Nahida", "Raiden Shogun", "Yae Miko",
 ]
 ITEMS = [
     "Deepwood Memories", "Instructor", "Gilded Dreams", "Flower of Paradise Lost",
@@ -85,12 +85,36 @@ DATA = {
         _artifact("Furina", 0, "Golden Troupe", "general", "General", "primary", sim=0.5),
         _weapons("Furina", 1, sim=0.5),
     ],
+    # Guide tabs "Main DPS" and "Support"; the tier list calls her support role Damage Support.
+    "Mavuika": [
+        _artifact("Mavuika", 0, "Obsidian Codex", "main_dps", "Main DPS", "primary", sim=0.6),
+        _artifact("Mavuika", 1, "Scroll of the Hero of Cinder City", "support", "Support", "primary", sim=0.6),
+        _weapons("Mavuika", 2, sim=0.5),
+    ],
+    # Not in the tier list (V5 falls back to the guide tabs).
+    "Yae Miko": [
+        _artifact("Yae Miko", 0, "Golden Troupe", "general", "General", "primary", sim=0.5),
+    ],
+    "Kamisato Ayato": [
+        _artifact("Kamisato Ayato", 0, "Echoes of an Offering", "main_dps", "Main DPS", "primary", sim=0.5),
+        _artifact("Kamisato Ayato", 1, "Heart of Depth", "source_profile_2", None, "primary", sim=0.5),
+    ],
+}
+
+ROLES = {
+    "Raiden Shogun": [CharacterRole("on_field_dps", "T2"), CharacterRole("damage_support", "T2", ("reaction",))],
+    "Mavuika": [CharacterRole("on_field_dps", "T0", ("expert (-2)",)), CharacterRole("damage_support", "T1")],
+    "Nahida": [CharacterRole("pure_support", "T1.5", ("high app",))],
+    "Furina": [CharacterRole("damage_support", "T1")],
+    "Arlecchino": [CharacterRole("on_field_dps", "T1", ("expert (-1)",))],
+    "Kaeya": [CharacterRole("damage_support", "T3", ("high app",))],
 }
 
 
 class FakeStore:
-    def __init__(self, data=DATA):
+    def __init__(self, data=DATA, roles=ROLES):
         self.data = data
+        self.roles = roles
         self.similarity = {chunk.chunk_id: sim for rows in data.values() for chunk, sim in rows}
         self.vector_calls = 0
 
@@ -102,6 +126,9 @@ class FakeStore:
 
     def chunks_for(self, character):
         return [chunk for chunk, _ in self.data.get(character, [])]
+
+    def roles_for(self, character):
+        return list(self.roles.get(character, []))
 
     def similarities(self, query_vector, chunk_ids):
         self.vector_calls += 1
@@ -175,22 +202,95 @@ class GateTests(RetrievalTestCase):
         self.assertEqual(result.character, "Kaeya")
         self.assertStoppedBeforeVector(result, "data_unavailable", "V4_DATA_AVAILABLE")
 
-    def test_v5_role_not_in_guide(self):
-        result = self.retrieve(character="furina", build_profile="support")
+    def test_v5_role_not_in_tier_list(self):
+        result = self.retrieve(character="nahida", role="on_field_dps")
         self.assertStoppedBeforeVector(result, "constraint_not_met", "V5_ROLE")
-        self.assertIn("General", result.message)
+        self.assertEqual(
+            result.message,
+            "Di tier list Prydwen, Nahida hanya Pure Support / Sustain (T1.5, high app); bukan On-Field DPS.",
+        )
+
+    def test_v5_specific_support_role_must_match(self):
+        result = self.retrieve(character="mavuika", role="pure_support")
+        self.assertStoppedBeforeVector(result, "constraint_not_met", "V5_ROLE")
+        self.assertIn("On-Field DPS (T0, expert (-2)) dan Damage Support (T1)", result.message)
+
+    def test_v5_fallback_stops_when_no_guide_tab_fits(self):
+        # Ayato is not in the tier list and his guide has only on-field style tabs.
+        result = self.retrieve(character="ayato", role="pure_support")
+        self.assertStoppedBeforeVector(result, "constraint_not_met", "V5_ROLE")
+        self.assertIn("Main DPS dan Source Profile 2", result.message)
+
+
+class RoleTests(RetrievalTestCase):
+    def artifact_profiles(self, result):
+        return {s.chunk.build_profile for s in result.chunks if s.chunk.chunk_type == "artifact_recommendation"}
+
+    def test_role_from_tier_list_with_general_guide(self):
+        # The old check rejected these: their guides have only a General tab.
+        for character, role in (("arlecchino", "on_field_dps"), ("furina", "support"), ("nahida", "support")):
+            with self.subTest(character=character, role=role):
+                result = self.retrieve(character=character, role=role, k=20)
+                self.assertEqual(result.status, "ok")
+                self.assertEqual(self.outcome(result, "V5_ROLE"), "passed")
+                self.assertEqual(result.build_profiles, ["general"])
+                self.assertTrue(any("tidak memisahkan build per role" in note for note in result.notes))
+
+    def test_support_tab_is_the_characters_off_field_role(self):
+        result = self.retrieve(character="mavuika", role="support", k=20)
+        self.assertEqual(result.build_profiles, ["support"])
+        self.assertEqual(self.artifact_profiles(result), {"support"})
+        self.assertIn("Damage Support (T1)", next(s.detail for s in result.trace if s.rule_id == "V5_ROLE"))
+
+    def test_reaction_dps_tab_is_damage_support(self):
+        result = self.retrieve(character="raiden", role="damage_support", k=20)
+        self.assertEqual(self.artifact_profiles(result), {"reaction_dps"})
+        self.assertIn("Main stats", _ranked(result))  # non-artifact chunks stay
+
+    def test_on_field_role_keeps_main_dps_tab(self):
+        result = self.retrieve(character="raiden", role="on_field_dps", k=20)
+        self.assertEqual(self.artifact_profiles(result), {"main_dps"})
+        self.assertEqual(self.outcome(result, "F2_ROLE_FILTER"), "fired")
+
+    def test_fallback_without_tier_list_cannot_verify_general_guide(self):
+        result = self.retrieve(character="yae", role="on_field_dps")
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(self.outcome(result, "V5_ROLE"), "not_met")
+        self.assertTrue(any("tidak bisa diverifikasi" in note for note in result.notes))
+
+    def test_fallback_without_tier_list_uses_guide_tab(self):
+        result = self.retrieve(character="ayato", role="on_field_dps", k=20)
+        self.assertEqual(self.outcome(result, "V5_ROLE"), "passed")
+        self.assertEqual(self.artifact_profiles(result), {"main_dps"})
+
+    def test_role_without_a_fitting_guide_tab_keeps_all_profiles(self):
+        store = FakeStore(roles={**ROLES, "Kamisato Ayato": [CharacterRole("damage_support", "T4")]})
+        result = Retriever(store, FakeEmbedder()).retrieve(
+            RetrievalQuery(text="q", character="ayato", role="damage_support"), k=20
+        )
+        self.assertEqual(self.outcome(result, "F2_ROLE_FILTER"), "not_met")
+        self.assertEqual(self.artifact_profiles(result), {"main_dps", "source_profile_2"})
+        self.assertTrue(any("tidak punya profil artifact untuk Damage Support" in note for note in result.notes))
+
+    def test_unknown_profile_labels_do_not_break_sorting(self):
+        result = self.retrieve(character="ayato")
+        self.assertEqual(result.available_profiles, ["main_dps", "source_profile_2"])
+        self.assertEqual(profile_label("source_profile_2"), "Source Profile 2")
+
+    def test_roles_are_in_the_result(self):
+        data = self.retrieve(character="raiden").to_dict()
+        self.assertEqual(
+            data["character_roles"],
+            [{"role": "on_field_dps", "tier": "T2", "tags": []},
+             {"role": "damage_support", "tier": "T2", "tags": ["reaction"]}],
+        )
+        self.assertIsNone(data["role"])
 
 
 class FilterTests(RetrievalTestCase):
     def test_f1_only_the_characters_chunks(self):
         result = self.retrieve(character="nahida", k=10)
         self.assertEqual({scored.chunk.character for scored in result.chunks}, {"Nahida"})
-
-    def test_f2_role_drops_other_artifact_profiles(self):
-        result = self.retrieve(character="raiden", build_profile="reaction_dps", k=20)
-        profiles = {s.chunk.build_profile for s in result.chunks if s.chunk.chunk_type == "artifact_recommendation"}
-        self.assertEqual(profiles, {"reaction_dps"})
-        self.assertIn("Main stats", _ranked(result))  # non-artifact chunks stay
 
     def test_f2_without_role_notes_the_profiles(self):
         result = self.retrieve(character="raiden")
@@ -219,7 +319,7 @@ class RankingTests(RetrievalTestCase):
         self.assertTrue(result.chunks[0].promoted)
 
     def test_f4_topic_outweighs_promotion(self):
-        result = self.retrieve(character="raiden", build_profile="reaction_dps", team="lunar", topic="weapon")
+        result = self.retrieve(character="raiden", role="damage_support", team="lunar", topic="weapon")
         self.assertEqual(_ranked(result)[0], "Weapon ranking - Lunar Team")
         promoted = [s.chunk.label for s in result.chunks if s.promoted]
         self.assertEqual(promoted, ["Silken Moon's Serenade (Reaction DPS)"])  # team lunar implies the condition
