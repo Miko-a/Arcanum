@@ -241,6 +241,11 @@ def _spans(text: str, name: str) -> list[tuple[int, int]]:
     return [match.span() for match in _pattern(name).finditer(text)]
 
 
+def mentions(text: str, name: str) -> bool:
+    """``name`` appears in ``text`` as a whole name (same matching as the grounding check)."""
+    return bool(_spans(text, name))
+
+
 def _mask(text: str, spans: Iterable[tuple[int, int]]) -> str:
     chars = list(text)
     for start, end in spans:

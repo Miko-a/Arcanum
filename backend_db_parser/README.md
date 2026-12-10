@@ -24,6 +24,7 @@ backend_db_parser/
     chunking.py, embedding.py   RAG chunks and Ollama embeddings
     query_parser.py, retrieval.py   question -> structured query -> rule-guided retrieval
     generation.py, groq.py          prompt from the retrieved chunks -> Groq answer -> grounding check
+    evaluation.py                   retrieval and answer metrics for evaluation/questions.json
   prydwen/       Prydwen parser (parser.py), tier list parser (tier_list.py) and acquisition CLI (acquire.py)
   scripts/       Database setup, GenshinDB import/sync, parser preview/persist tools
   database/      SQL schema and migrations
@@ -301,7 +302,34 @@ python -m scripts.ask "..." --json          # answer, sources, grounding report,
 
 `sources` lists one entry per retrieved chunk (`title`, `source = "Prydwen"`, `url`), as the frontend expects. The grounding check compares names only: a reason the model adds in its own words is not detected. Groq's free tier allows about 8,000 tokens per minute (roughly 3 questions); a 429 that asks for a pause of at most 10 seconds is retried once, otherwise the fallback answer is used.
 
-### 5.6 Full setup from an empty database
+### 5.6 Evaluation
+
+`evaluation/questions.json` holds 28 questions in 8 categories (topic, role, role gate, team, condition, item, character name, gate). Each answerable question lists the chunks that are relevant (`relevant`, by section title), chunks that must not be retrieved (`excluded`, e.g. the other team's weapon table) and items the answer should name (`answer_items`). The labels were drafted from the chunk list and should be reviewed by a person.
+
+```powershell
+python -m scripts.evaluate --check-labels      # every label must match an existing chunk
+python -m scripts.evaluate --k 3               # retrieval: rules vs plain pgvector, keyword parser
+python -m scripts.evaluate --parser groq --delay 8
+python -m scripts.evaluate --answers --delay 22   # also generate answers with Groq (slow: rate limit)
+```
+
+Both retrieval modes get the same parsed query. Metrics at k: `status_accuracy` (the expected gate or `ok`), `hit`, `recall` and `mrr` over the relevant chunks, `other` (share of the top k that belongs to another character) and `excluded_total`. With `--answers`: answer mode (llm/fallback/rule), grounding pass rate, share of `answer_items` named in LLM answers, and answers with grounding warnings. Results are written to `evaluation/results/`.
+
+Results with the keyword parser (28 questions, 22 answerable):
+
+| Metric | Rules k=3 | Plain k=3 | Rules k=6 | Plain k=6 |
+|---|---|---|---|---|
+| Status accuracy | 1.000 | 0.786 | 1.000 | 0.786 |
+| Recall | 0.977 | 0.860 | 1.000 | 0.970 |
+| MRR | 0.977 | 0.689 | 0.977 | 0.689 |
+| Other character in top k | 0.000 | 0.106 | 0.000 | 0.212 |
+| Excluded chunks retrieved | 0 | 2 | 0 | 5 |
+
+Plain pgvector has no gates, so it answers the 6 questions that should stop. At k=3 the two role questions with 4 relevant chunks cannot exceed recall 0.75. Each guide has 4–14 chunks, so recall at k=6 is close to 1 for both modes; MRR, other-character chunks and excluded chunks show the difference better.
+
+Answers (`--answers`, k=6, keyword parser, `openai/gpt-oss-120b`): 22 LLM answers and 6 rule answers, 0 fallbacks; all 22 passed the grounding check, every expected `answer_items` name was in the answer (13 questions have them), no grounding warnings; generation took 1.2 s on average. Grounding compares names only, so these numbers do not show whether reasons added by the model are faithful: read the answers in the results file.
+
+### 5.7 Full setup from an empty database
 
 ```powershell
 docker compose up -d
@@ -344,10 +372,10 @@ Implemented in this version:
 - Character roles from Prydwen's tier list (`prydwen/tier_list.py`, `kb/character_roles.py`, `prydwen.acquire --sync-tier-list`)
 - Query parsing with Groq or keywords (`kb/query_parser.py`) and rule-guided retrieval (`kb/retrieval.py`, `scripts.retrieve`)
 - Answer generation with Groq, grounding check and fallback (`kb/generation.py`, `scripts.ask`)
+- Evaluation set and script (`evaluation/questions.json`, `kb/evaluation.py`, `scripts.evaluate`)
 
 Not implemented yet:
 
 - Chat API (`/chat` and the rest of `docs/API.md`)
-- Evaluation set (retrieval recall@k with and without rules, answer grounding)
 
 Chunks are built from current parser runs regardless of semantic review status (all runs are still `pending`); retrieval should join `parser_runs` to read the review status rather than copying it into chunk metadata.
