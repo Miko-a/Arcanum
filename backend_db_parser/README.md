@@ -23,6 +23,7 @@ backend_db_parser/
     db.py, catalog_provider.py, parser_persistence.py, character_roles.py
     chunking.py, embedding.py   RAG chunks and Ollama embeddings
     query_parser.py, retrieval.py   question -> structured query -> rule-guided retrieval
+    generation.py, groq.py          prompt from the retrieved chunks -> Groq answer -> grounding check
   prydwen/       Prydwen parser (parser.py), tier list parser (tier_list.py) and acquisition CLI (acquire.py)
   scripts/       Database setup, GenshinDB import/sync, parser preview/persist tools
   database/      SQL schema and migrations
@@ -280,7 +281,27 @@ Rules run in this order (`RULES` in `kb/retrieval.py`); each one writes a line t
 
 V1–V5 stop before pgvector is queried. The top `k = 6` chunks by score are returned with their notes, the rule trace and `allowed_items` (weapon and artifact names in the chunks, for checking the generated answer). A chunk's reaction tags are alternatives (`[aggravate, hyperbloom]` = either team); its situation tags must all hold. `Retriever.retrieve(query, use_rules=False)` is the baseline: plain pgvector top-k over all chunks.
 
-### 5.5 Full setup from an empty database
+### 5.5 Answer generation (augmentation + Groq)
+
+`kb/generation.py` turns a `RetrievalResult` into an answer; `RAGPipeline.ask(question)` runs the whole chain and is what the `/chat` endpoint will call.
+
+```powershell
+python -m scripts.ask "raiden reaction dps lunar senjata apa"
+python -m scripts.ask "..." --show-prompt   # print the prompt built from the chunks; no LLM call
+python -m scripts.ask "..." --json          # answer, sources, grounding report, timings and retrieval trace
+```
+
+| Step | What happens |
+|---|---|
+| Rule answer | a retrieval status other than `ok` (V1–V5) is answered with the rule's message; the LLM is not called (`mode = rule`) |
+| Augmentation | `build_messages`: system rules (only items from the context, keep the guide's rank order, pass on conditions and warnings, plain text in Indonesian) + the question as parsed (character, requested role, tier-list roles, team, conditions, topic) + the numbered chunks with their rule notes |
+| Generation | Groq chat completion (`GROQ_MODEL`, default `openai/gpt-oss-120b`); Markdown is stripped because the frontend shows plain text |
+| Grounding check | every weapon/artifact name (from the catalog), character name and URL in the answer must appear in the chunks or their notes; rank-order and missing-condition findings are warnings only |
+| Fallback | if Groq fails or the answer is not grounded, the chunks themselves are returned as a plain list (`mode = fallback`, with `fallback_reason`) |
+
+`sources` lists one entry per retrieved chunk (`title`, `source = "Prydwen"`, `url`), as the frontend expects. The grounding check compares names only: a reason the model adds in its own words is not detected. Groq's free tier allows about 8,000 tokens per minute (roughly 3 questions); a 429 that asks for a pause of at most 10 seconds is retried once, otherwise the fallback answer is used.
+
+### 5.6 Full setup from an empty database
 
 ```powershell
 docker compose up -d
@@ -322,11 +343,11 @@ Implemented in this version:
 - Embedding generation with Ollama `qwen3-embedding:0.6b` and pgvector storage with an HNSW index (`kb/embedding.py`, `scripts.embed_chunks`)
 - Character roles from Prydwen's tier list (`prydwen/tier_list.py`, `kb/character_roles.py`, `prydwen.acquire --sync-tier-list`)
 - Query parsing with Groq or keywords (`kb/query_parser.py`) and rule-guided retrieval (`kb/retrieval.py`, `scripts.retrieve`)
+- Answer generation with Groq, grounding check and fallback (`kb/generation.py`, `scripts.ask`)
 
 Not implemented yet:
 
-- Response generation with Groq and a grounding check
-- Chat API
-- Retrieval evaluation set (recall@k with and without rules)
+- Chat API (`/chat` and the rest of `docs/API.md`)
+- Evaluation set (retrieval recall@k with and without rules, answer grounding)
 
 Chunks are built from current parser runs regardless of semantic review status (all runs are still `pending`); retrieval should join `parser_runs` to read the review status rather than copying it into chunk metadata.

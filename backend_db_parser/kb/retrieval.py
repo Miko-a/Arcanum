@@ -887,11 +887,11 @@ def c3_budget(ctx: _Context) -> Outcome:
     for scored in ctx.candidates:
         if scored.chunk.chunk_type != "weapon_ranking":
             continue
-        budget = [
+        budget = list(dict.fromkeys(  # a weapon can be listed twice (e.g. 100% and 50% uptime)
             f"{item['name']}" + (f" (R{item['refinement']})" if item.get("refinement") else "")
             for item in scored.chunk.metadata.get("items") or []
             if item.get("is_budget_friendly")
-        ]
+        ))
         if budget:
             scored.notes.append(f"Opsi ramah F2P di {scored.chunk.label}: {', '.join(budget)}.")
             listed.append(scored.chunk.label)

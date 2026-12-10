@@ -4,7 +4,7 @@ from unittest import mock
 
 import requests
 
-from kb import query_parser
+from kb import groq
 from kb.query_parser import GroqQueryParser, QueryParserError, parse_query_offline, query_from_llm_json
 from kb.retrieval import CHARACTER_ALIASES, ITEM_ALIASES, NameResolver
 
@@ -146,7 +146,7 @@ class GroqParserTests(unittest.TestCase):
 
     def test_parses_json_answer(self):
         answer = json.dumps({"character": "Nahida", "conditions": ["deepwood_covered"], "topic": "artifact"})
-        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)) as post:
+        with mock.patch.object(groq.requests, "post", return_value=_Response(content=answer)) as post:
             query = self.parser().parse("nahida kalau teman pakai deepwood")
         self.assertEqual((query.character, query.topic, query.parser), ("Nahida", "artifact", "groq"))
         body = post.call_args.kwargs["json"]
@@ -156,31 +156,31 @@ class GroqParserTests(unittest.TestCase):
 
     def test_dropped_character_is_taken_from_keyword_parser(self):
         answer = json.dumps({"character": None, "role": "pure_support"})
-        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)):
+        with mock.patch.object(groq.requests, "post", return_value=_Response(content=answer)):
             query = self.parser().parse("nahida healer bisa ga?")
         self.assertEqual((query.character, query.role, query.parser), ("nahida", "pure_support", "groq"))
         self.assertIn("parser kata kunci", query.parser_note)
 
     def test_unknown_character_after_build_is_kept_for_v3(self):
-        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content="{}")):
+        with mock.patch.object(groq.requests, "post", return_value=_Response(content="{}")):
             self.assertEqual(self.parser().parse("build naruto dong").character, "naruto")
 
     def test_out_of_scope_keyword_wins(self):
         answer = json.dumps({"character": "Raiden Shogun", "intent": "build_recommendation"})
-        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)):
+        with mock.patch.object(groq.requests, "post", return_value=_Response(content=answer)):
             query = self.parser().parse("hitung damage raiden pakai engulfing")
         self.assertEqual(query.intent, "out_of_scope")
         self.assertIn("out_of_scope", query.parser_note)
 
     def test_answer_without_corrections_has_no_note(self):
         answer = json.dumps({"character": "Furina", "role": "support"})
-        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)):
+        with mock.patch.object(groq.requests, "post", return_value=_Response(content=answer)):
             query = self.parser().parse("furina support build")
         self.assertEqual((query.role, query.parser_note), ("support", None))
 
     def test_json_in_code_fence(self):
         answer = '```json\n{"character": "Yae Miko"}\n```'
-        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)):
+        with mock.patch.object(groq.requests, "post", return_value=_Response(content=answer)):
             self.assertEqual(self.parser().parse("yae").character, "Yae Miko")
 
     def test_falls_back_to_offline_parser(self):
@@ -193,7 +193,7 @@ class GroqParserTests(unittest.TestCase):
         for failure in failures:
             with self.subTest(failure=failure):
                 kwargs = {"side_effect": failure} if isinstance(failure, Exception) else {"return_value": failure}
-                with mock.patch.object(query_parser.requests, "post", **kwargs):
+                with mock.patch.object(groq.requests, "post", **kwargs):
                     query = self.parser().parse("build raiden lunar")
                 self.assertEqual(query.parser, "offline_fallback")
                 self.assertEqual(query.character, "raiden")
@@ -202,14 +202,14 @@ class GroqParserTests(unittest.TestCase):
     def test_missing_key_falls_back_without_request(self):
         parser = self.parser()
         parser.api_key = None
-        with mock.patch.object(query_parser.requests, "post") as post:
+        with mock.patch.object(groq.requests, "post") as post:
             query = parser.parse("build raiden")
         post.assert_not_called()
         self.assertEqual(query.parser, "offline_fallback")
         self.assertIn("GROQ_API_KEY", query.parser_note)
 
     def test_fallback_can_be_disabled(self):
-        with mock.patch.object(query_parser.requests, "post", return_value=_Response(status_code=500)):
+        with mock.patch.object(groq.requests, "post", return_value=_Response(status_code=500)):
             with self.assertRaises(QueryParserError):
                 self.parser(fallback=False).parse("build raiden")
 

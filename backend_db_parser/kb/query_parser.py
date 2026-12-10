@@ -15,14 +15,10 @@ Settings (backend_db_parser/.env or the shell):
 from __future__ import annotations
 
 import json
-import os
 import re
 from typing import Any, Optional
 
-import requests
-from dotenv import load_dotenv
-
-from kb.paths import ROOT
+from kb.groq import GroqClient, GroqError
 from kb.retrieval import (
     CONDITIONS,
     INTENTS,
@@ -33,9 +29,6 @@ from kb.retrieval import (
     RetrievalQuery,
     name_words,
 )
-
-GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 
 
 class QueryParserError(RuntimeError):
@@ -248,42 +241,32 @@ class GroqQueryParser:
         timeout: int = 30,
         fallback: bool = True,
     ) -> None:
-        load_dotenv(ROOT / ".env", override=False)
         self.characters = characters
         self.items = items
-        self.api_key = api_key or os.getenv("GROQ_API_KEY")
-        self.model = model or os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL
-        self.timeout = timeout
+        self.client = GroqClient(api_key=api_key, model=model, timeout=timeout)
         self.fallback = fallback
 
+    @property
+    def api_key(self) -> Optional[str]:
+        return self.client.api_key
+
+    @api_key.setter
+    def api_key(self, value: Optional[str]) -> None:
+        self.client.api_key = value
+
+    @property
+    def model(self) -> str:
+        return self.client.model
+
     def _call(self, text: str) -> dict[str, Any]:
-        if not self.api_key:
-            raise QueryParserError("GROQ_API_KEY belum diisi di backend_db_parser/.env.")
-        payload: dict[str, Any] = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": text},
-            ],
-            "temperature": 0,
-            "response_format": {"type": "json_object"},
-        }
-        if "gpt-oss" in self.model:
-            payload["reasoning_effort"] = "low"
+        messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": text}]
         try:
-            response = requests.post(
-                GROQ_CHAT_URL,
-                headers={"Authorization": f"Bearer {self.api_key}"},
-                json=payload,
-                timeout=self.timeout,
-            )
-        except requests.RequestException as exc:
-            raise QueryParserError(f"Groq tidak dapat dihubungi ({type(exc).__name__}).") from exc
-        if response.status_code >= 400:
-            raise QueryParserError(f"Groq error {response.status_code}: {response.text[:300]}")
+            raw = self.client.chat(messages, json_mode=True)
+        except GroqError as exc:
+            raise QueryParserError(str(exc)) from exc
         try:
-            return _clean_json(response.json()["choices"][0]["message"]["content"])
-        except (KeyError, IndexError, TypeError, ValueError) as exc:
+            return _clean_json(raw)
+        except ValueError as exc:
             raise QueryParserError(f"Jawaban Groq bukan JSON yang valid: {exc}") from exc
 
     def parse(self, text: str) -> RetrievalQuery:

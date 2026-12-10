@@ -50,6 +50,7 @@ def _stats(character, index, sim=0.5):
 
 BUDGET = {"name": "Favonius Lance", "refinement": 5, "is_budget_friendly": True}
 PREMIUM = {"name": "Engulfing Lightning", "refinement": 1, "is_budget_friendly": False}
+BUDGET_AGAIN = {"name": "Favonius Lance", "refinement": 5, "is_budget_friendly": True, "notes": "50% Uptime"}
 
 DATA = {
     "Nahida": [
@@ -59,7 +60,7 @@ DATA = {
         _stats("Nahida", 3, sim=0.49),
     ],
     "Raiden Shogun": [
-        _weapons("Raiden Shogun", 0, "Durincole Team", [PREMIUM, BUDGET], sim=0.69),
+        _weapons("Raiden Shogun", 0, "Durincole Team", [PREMIUM, BUDGET, BUDGET_AGAIN], sim=0.69),
         _weapons("Raiden Shogun", 1, "Lunar Team", [PREMIUM, BUDGET], sim=0.69),
         _artifact("Raiden Shogun", 2, "Emblem of Severed Fate", "main_dps", "Main DPS", "primary", sim=0.60),
         _artifact("Raiden Shogun", 3, "Gilded Dreams", "main_dps", "Main DPS", "alternative",
@@ -364,9 +365,9 @@ class RankingTests(RetrievalTestCase):
 
     def test_c3_marks_budget_weapons(self):
         result = self.retrieve(character="raiden", topic="weapon", conditions={"f2p"})
-        table = next(s for s in result.chunks if s.chunk.chunk_type == "weapon_ranking")
-        self.assertIn("Favonius Lance (R5)", table.notes[0])
-        self.assertNotIn("Engulfing Lightning", table.notes[0])
+        tables = {s.chunk.team_view: s for s in result.chunks if s.chunk.chunk_type == "weapon_ranking"}
+        self.assertEqual(tables["Durincole Team"].notes, ["Opsi ramah F2P di Weapon ranking - Durincole Team: Favonius Lance (R5)."])
+        self.assertNotIn("Engulfing Lightning", tables["Lunar Team"].notes[0])
 
     def test_caveat_tags_become_notes(self):
         result = self.retrieve(character="raiden", k=20)
