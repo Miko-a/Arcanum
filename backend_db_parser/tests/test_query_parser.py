@@ -154,6 +154,30 @@ class GroqParserTests(unittest.TestCase):
         self.assertEqual(body["response_format"], {"type": "json_object"})
         self.assertEqual(body["reasoning_effort"], "low")
 
+    def test_dropped_character_is_taken_from_keyword_parser(self):
+        answer = json.dumps({"character": None, "role": "pure_support"})
+        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)):
+            query = self.parser().parse("nahida healer bisa ga?")
+        self.assertEqual((query.character, query.role, query.parser), ("nahida", "pure_support", "groq"))
+        self.assertIn("parser kata kunci", query.parser_note)
+
+    def test_unknown_character_after_build_is_kept_for_v3(self):
+        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content="{}")):
+            self.assertEqual(self.parser().parse("build naruto dong").character, "naruto")
+
+    def test_out_of_scope_keyword_wins(self):
+        answer = json.dumps({"character": "Raiden Shogun", "intent": "build_recommendation"})
+        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)):
+            query = self.parser().parse("hitung damage raiden pakai engulfing")
+        self.assertEqual(query.intent, "out_of_scope")
+        self.assertIn("out_of_scope", query.parser_note)
+
+    def test_answer_without_corrections_has_no_note(self):
+        answer = json.dumps({"character": "Furina", "role": "support"})
+        with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)):
+            query = self.parser().parse("furina support build")
+        self.assertEqual((query.role, query.parser_note), ("support", None))
+
     def test_json_in_code_fence(self):
         answer = '```json\n{"character": "Yae Miko"}\n```'
         with mock.patch.object(query_parser.requests, "post", return_value=_Response(content=answer)):

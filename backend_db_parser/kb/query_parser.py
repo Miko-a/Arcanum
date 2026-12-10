@@ -168,14 +168,19 @@ def parse_query_offline(
 
 SYSTEM_PROMPT = f"""You extract search parameters from questions about Genshin Impact character builds.
 Questions are usually in Indonesian. Do not answer the question and do not recommend any item.
+Only report what the question says. Never fill a field from your own knowledge of the game.
 
 Return one JSON object with exactly these keys:
-- "character": the character name the user wrote (full official name if you are sure), or null if no character is named. Never guess a character that is not named.
-- "role": one of {list(ROLES)} or null, the role the user asks about (roles of Prydwen's tier list).
+- "character": the character name exactly as the user wrote it (the full official name if you are sure), or null if no character is named.
+  Copy the name even if you do not know the character (new characters exist) or it is not from Genshin Impact; it is checked later.
+  Never guess a character that is not named.
+- "role": one of {list(ROLES)} or null. Fill it only when the user names a role in the question:
   "main dps"/"on-field"/"hypercarry" = on_field_dps; "sub-dps"/"off-field"/"damage support"/"reaction dps" = damage_support;
-  "healer"/"shielder"/"sustain"/"pure support" = pure_support; a bare "support" = support. null if no role or several roles are named.
+  "healer"/"shielder"/"sustain"/"pure support" = pure_support; a bare "support" = support.
+  null if the question names no role (do not use the role the character usually plays) or names several roles.
 - "team": one of {list(TEAMS)} or null.
 - "topic": "weapon" if the question is only about weapons, "artifact" if only about artifact sets, "main_stats" if only about main stats or stat priority; null if about several parts or the whole build.
+  An artifact set name (Gilded Dreams, Emblem of Severed Fate, Deepwood Memories, ...) makes the topic "artifact", not "weapon".
 - "conditions": list with zero or more of {list(CONDITIONS)}.
   lunar/hyperbloom/aggravate/burning/vape_melt/non_multiplicative = the team plays that reaction (overload counts as non_multiplicative).
   sole_electro = the character is the only Electro unit in the team.
@@ -185,6 +190,8 @@ Return one JSON object with exactly these keys:
   early_game = beginner or low Adventure Rank.
 - "mentioned_items": weapon or artifact set names the user mentions, as written. Do not add a set that only describes a teammate (for example a teammate's Deepwood Memories).
 - "intent": "out_of_scope" for damage calculations, account or inventory analysis, or anything that is not about a character build; "check_item_eligibility" when asking whether a specific item fits; "compare_profiles" when comparing roles; otherwise "build_recommendation".
+  A damage calculation is out_of_scope even when it names a character and an item (e.g. "hitung damage raiden pakai engulfing").
+  A build question without a character (e.g. "artifact apa yang bagus?") or about an unknown character is not out_of_scope: use "build_recommendation".
 """
 
 
@@ -281,7 +288,7 @@ class GroqQueryParser:
 
     def parse(self, text: str) -> RetrievalQuery:
         try:
-            return query_from_llm_json(text, self._call(text), self.items)
+            query = query_from_llm_json(text, self._call(text), self.items)
         except QueryParserError as exc:
             if not self.fallback:
                 raise
@@ -289,3 +296,20 @@ class GroqQueryParser:
             query.parser = "offline_fallback"
             query.parser_note = str(exc)
             return query
+        return self._guard(query, parse_query_offline(text, self.characters, self.items))
+
+    @staticmethod
+    def _guard(query: RetrievalQuery, offline: RetrievalQuery) -> RetrievalQuery:
+        """Correct the model where the keyword parser is certain."""
+        notes = []
+        if not query.character and offline.character:
+            # The model sometimes drops names it does not know (new characters).
+            query.character = offline.character
+            notes.append(f"karakter '{offline.character}' diambil dari parser kata kunci")
+        if offline.intent == "out_of_scope" and query.intent != "out_of_scope":
+            # OUT_OF_SCOPE only lists unambiguous phrases ("hitung damage", "inventory", "uid").
+            query.intent = "out_of_scope"
+            notes.append("intent out_of_scope dari kata kunci")
+        if notes:
+            query.parser_note = "Koreksi: " + "; ".join(notes) + "."
+        return query
