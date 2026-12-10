@@ -25,11 +25,13 @@ backend_db_parser/
     query_parser.py, retrieval.py   question -> structured query -> rule-guided retrieval
     generation.py, groq.py          prompt from the retrieved chunks -> Groq answer -> grounding check
     evaluation.py                   retrieval and answer metrics for evaluation/questions.json
+  api/           HTTP API for the frontend (FastAPI): app.py, store.py, chat.py, security.py
   prydwen/       Prydwen parser (parser.py), tier list parser (tier_list.py) and acquisition CLI (acquire.py)
   scripts/       Database setup, GenshinDB import/sync, parser preview/persist tools
   database/      SQL schema and migrations
   data/          GenshinDB snapshot, sample catalog and sample Prydwen HTML
   tests/         All tests (tests/prydwen/ holds the parser regression suite)
+  tests_app/     serve_auth_e2e.py: API server for the frontend's Playwright tests
   docker-compose.yaml   PostgreSQL 18 + pgvector database container
 ```
 
@@ -344,7 +346,32 @@ python -m scripts.embed_chunks
 
 A database created before `character_roles` existed only needs `python -m scripts.init_database --with-pgvector` (it adds missing tables, drops nothing) and the tier list sync.
 
-## 6. Test suite
+## 6. HTTP API for the frontend
+
+`api/` implements the contract in `../docs/API.md` with FastAPI: `/auth/*` (login, register, reset password, logout, me), `/conversations`, `/chat` and `/admin/me`. The admin catalog (`/admin/{resource}`) is not implemented yet.
+
+```powershell
+python -m scripts.init_database --with-pgvector   # adds app_users, app_sessions, conversations, messages
+python -m scripts.create_user admin --admin       # admins cannot register themselves; asks for a password
+python -m scripts.serve_api                       # http://localhost:8000, interactive docs at /docs
+```
+
+Set `NEXT_PUBLIC_API_URL=http://localhost:8000` in the frontend. Optional `.env` settings: `API_CORS_ORIGINS`, `API_COOKIE_SECURE`, `API_SESSION_DAYS`, `API_CHAT_TIMEOUT` (see `.env.example`).
+
+| Topic | How it works |
+|---|---|
+| Passwords | scrypt with a random salt (`api/security.py`) |
+| Sessions | cookie `arcanum_session` (HttpOnly, SameSite=Lax, 7 days); the database keeps only its SHA-256 |
+| Recovery code | 43 characters, shown once at register/reset; stored as SHA-256; a reset ends every session of the user |
+| Login limit | 5 failed logins (or resets) per username and IP in 15 minutes → `429`; kept in memory, so it resets when the server restarts |
+| CSRF | POST/PUT/DELETE without `X-Arcanum-Request: 1` → `403` |
+| `/chat` | checks the conversation, runs `RAGPipeline.ask` (created on the first question), saves the question and answer in one transaction; the first message becomes the title (max 80 characters) |
+| Chat errors | `503` database/Ollama down or `GROQ_API_KEY` missing · `500` empty answer · `504` after `API_CHAT_TIMEOUT` seconds; nothing is saved |
+| Stored, not sent | `messages.metadata`: retrieval status, mode (llm/fallback/rule), fallback reason, grounding issues, timings |
+
+`tests_app/serve_auth_e2e.py` runs the same API on port 8100 with an in-memory store and a fixed chat answer (accounts `user`, `reader`, `admin`; password `e2e-only-password-123`), as `frontend/playwright.config.ts` expects. Without the admin catalog, `admin.spec.ts` still fails.
+
+## 7. Test suite
 
 Run the whole suite (database backend, provider and the Prydwen parser regression tests in `tests/prydwen/`):
 
@@ -356,7 +383,7 @@ python -m pytest -q
 
 The parser's original regression fixtures are offline snapshots. They do not scrape Prydwen.
 
-## 7. Current integration boundary
+## 8. Current integration boundary
 
 Implemented in this version:
 
@@ -373,9 +400,10 @@ Implemented in this version:
 - Query parsing with Groq or keywords (`kb/query_parser.py`) and rule-guided retrieval (`kb/retrieval.py`, `scripts.retrieve`)
 - Answer generation with Groq, grounding check and fallback (`kb/generation.py`, `scripts.ask`)
 - Evaluation set and script (`evaluation/questions.json`, `kb/evaluation.py`, `scripts.evaluate`)
+- HTTP API: accounts, sessions, conversations and `/chat` (`api/`, `scripts.serve_api`, `scripts.create_user`)
 
 Not implemented yet:
 
-- Chat API (`/chat` and the rest of `docs/API.md`)
+- Admin catalog API (`/admin/characters`, `/admin/weapons`, `/admin/artifacts`, `/admin/knowledge`)
 
 Chunks are built from current parser runs regardless of semantic review status (all runs are still `pending`); retrieval should join `parser_runs` to read the review status rather than copying it into chunk metadata.

@@ -241,5 +241,52 @@ CREATE TABLE IF NOT EXISTS character_roles (
     PRIMARY KEY (character_id, role)
 );
 
+-- ---------------------------------------------------------------------------
+-- Chat application (api/): accounts, sessions, conversations and messages.
+-- ---------------------------------------------------------------------------
+
+-- Passwords: scrypt hash. Recovery codes: SHA-256 of a 256-bit random code (shown once).
+CREATE TABLE IF NOT EXISTS app_users (
+    user_id BIGSERIAL PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    password_hash TEXT NOT NULL,
+    recovery_code_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_app_users_username_ci ON app_users (LOWER(username));
+
+-- Only the SHA-256 of the cookie token is stored.
+CREATE TABLE IF NOT EXISTS app_sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_app_sessions_user ON app_sessions (user_id);
+
+CREATE TABLE IF NOT EXISTS conversations (
+    conversation_id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ix_conversations_user_updated ON conversations (user_id, updated_at DESC);
+
+-- sources: [{title, source, url}] shown under an answer.
+-- metadata: how the answer was made (retrieval status, llm/fallback/rule, timings); not sent to the frontend.
+CREATE TABLE IF NOT EXISTS messages (
+    message_id BIGSERIAL PRIMARY KEY,
+    conversation_id BIGINT NOT NULL REFERENCES conversations(conversation_id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+    content TEXT NOT NULL,
+    sources JSONB NOT NULL DEFAULT '[]'::jsonb,
+    metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ix_messages_conversation ON messages (conversation_id, message_id);
+
 -- Update timestamps are maintained by the application/importer for now. This keeps
 -- the schema portable and avoids hidden trigger behavior in the first iteration.

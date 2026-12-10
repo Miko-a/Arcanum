@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan API HTTP yang **dipanggil oleh frontend** (`frontend/`, Next.js). Isinya disusun dari kode frontend: `lib/api.ts`, `lib/auth.ts`, `types/`, `components/` dan tes Playwright di `frontend/tests/`.
 
-> **Status:** backend API **belum ada**. `backend_db_parser/` saat ini hanya berisi perintah CLI (parser, chunking, embedding, retrieval). Playwright menjalankan `backend_db_parser/tests_app/serve_auth_e2e.py` (FastAPI, port 8100), tetapi file itu tidak ada di branch mana pun. Bagian [Catatan implementasi](#catatan-implementasi-backend) merangkum apa yang perlu dibuat.
+> **Status:** sudah ada di `backend_db_parser/api/` (jalankan `python -m scripts.serve_api`): Auth, Percakapan, Chat, dan `GET /admin/me`. **Belum ada:** katalog admin (`/admin/{resource}`). Server untuk tes Playwright ada di `backend_db_parser/tests_app/serve_auth_e2e.py` (port 8100). Lihat README backend bagian 6 dan [Catatan implementasi](#catatan-implementasi-backend).
 
 ## Daftar isi
 
@@ -368,8 +368,8 @@ Halaman ini juga memuat `/admin/characters`, `/admin/weapons`, dan `/admin/artif
 
 Hal-hal yang belum ada atau perlu diputuskan sebelum API dibuat:
 
-1. **Server API belum ada.** FastAPI paling cocok, karena tes e2e mengecek `/docs` dan sebagian backend sudah Python. Tes e2e juga mengharapkan `backend_db_parser/tests_app/serve_auth_e2e.py` yang menjalankan API di port 8100 dengan akun `user`, `reader`, dan `admin` (password `e2e-only-password-123`) serta `/chat` versi fixture (jawaban memuat `[Fixture test]`, sumber `Test fixture · Guide fixture` ke `https://example.com/guide`, dan pertanyaan khusus `fixture error`, `fixture no sources`, `fixture timeout`).
-2. **Tabel baru di `database/schema.sql`:** pengguna (username, hash password, hash kode pemulihan, role), sesi, percakapan, pesan (dengan `sources` JSONB).
+1. **Server API (FastAPI) sudah ada** untuk Auth, Percakapan, Chat, dan `/admin/me`. `tests_app/serve_auth_e2e.py` menjalankannya di port 8100 dengan penyimpanan di memori, akun `user`, `reader`, dan `admin` (password `e2e-only-password-123`), serta `/chat` versi fixture (`[Fixture test]`, sumber `Test fixture · Guide fixture`, `fixture error` → 500, `fixture no sources`, `fixture timeout` → 504). Akun admin di server sungguhan dibuat dengan `python -m scripts.create_user <nama> --admin`.
+2. **Tabel aplikasi sudah ada di `database/schema.sql`:** `app_users`, `app_sessions`, `conversations`, `messages` (dengan `sources` dan `metadata` JSONB).
 3. **Nama `id`.** Frontend memakai `id`, sedangkan tabel memakai `character_id`, `weapon_id`, `artifact_id`. API perlu memetakannya.
 4. **Kolom yang belum ada.** `characters.description` dan `artifacts.effect_1pc/2pc/4pc` sudah ada. Untuk senjata, frontend memakai `effect` dan `description`, yang sesuai dengan kolom `weapons.effect` dan `weapons.description`.
 5. **Resource `knowledge` belum punya tabel**, dan modelnya berbeda dari backend sekarang. Frontend mengharapkan rekomendasi yang diisi manual (karakter + item + role + peringkat + alasan + sumber). Pengetahuan RAG saat ini berasal dari guide Prydwen (`parser_runs` → `document_chunks`) dan tidak diedit lewat admin. Perlu diputuskan: membuat tabel rekomendasi manual (lalu menjadikannya chunk juga), menampilkan chunk Prydwen sebagai data baca-saja, atau menghapus menu ini dari frontend.
