@@ -1,10 +1,9 @@
-from pathlib import Path
 
 import pytest
 
 from scripts.catalog_io import CatalogInputError, load_records, parse_rarities, piece_name
 
-ROOT = Path(__file__).resolve().parents[1]
+from kb.paths import ROOT
 
 
 def test_load_wrapped_character_records():

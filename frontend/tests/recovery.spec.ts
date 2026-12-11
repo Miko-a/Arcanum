@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+
+test('register, recover and log in with the new password on mobile', async ({ page }) => {
+  const username = 'mobile.signup';
+  const password = 'fixture-password-123';
+  const changed = 'fixture-new-password-456';
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/login');
+  await page.getByRole('link', { name: 'Daftar akun' }).click();
+  await expect(page.getByRole('heading', { name: 'Daftar akun' })).toBeVisible();
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Konfirmasi password').fill(changed);
+  await page.getByRole('button', { name: 'Buat akun' }).click();
+  await expect(page.locator('form').getByRole('alert')).toHaveText('Konfirmasi password belum sama.');
+  await page.getByLabel('Konfirmasi password').fill(password);
+  await page.getByRole('button', { name: 'Buat akun' }).click();
+  await expect(page.getByRole('heading', { name: 'Akun berhasil dibuat' })).toBeVisible();
+  const codeField = page.getByLabel('Kode pemulihan', { exact: true });
+  await expect(codeField).toBeFocused();
+  const code = await codeField.inputValue();
+  expect(code.length).toBe(43);
+
+  await page.getByRole('link', { name: 'Kembali ke login' }).click();
+  await page.getByRole('link', { name: 'Lupa password?' }).click();
+  await expect(page.getByRole('heading', { name: 'Reset password' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Kode pemulihan', { exact: true }).fill('A'.repeat(43));
+  await page.getByLabel('Password baru', { exact: true }).fill(changed);
+  await page.getByLabel('Konfirmasi password').fill(changed);
+  await page.getByRole('button', { name: 'Simpan password baru' }).click();
+  await expect(page.locator('form').getByRole('alert')).toHaveText('Username atau kode pemulihan salah.');
+  await page.screenshot({ path: 'test-results/reset-mobile.png', fullPage: true, caret: 'initial' });
+  await page.getByLabel('Kode pemulihan', { exact: true }).fill(code);
+  await page.getByRole('button', { name: 'Simpan password baru' }).click();
+  await expect(page.getByRole('heading', { name: 'Password berhasil diubah' })).toBeVisible();
+  await expect(page.getByLabel('Kode pemulihan baru')).not.toHaveValue(code);
+  await page.getByRole('link', { name: 'Kembali ke login' }).click();
+  await expect(page.getByRole('heading', { name: 'Genshin Build Advisor' })).toBeVisible();
+  await page.getByLabel('Username').fill(username);
+  await page.getByLabel('Password', { exact: true }).fill(changed);
+  await page.getByRole('button', { name: 'Masuk', exact: true }).click();
+  await expect(page).toHaveURL(/\/chat$/);
+});

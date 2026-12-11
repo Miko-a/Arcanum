@@ -7,23 +7,17 @@ from pathlib import Path
 from typing import Any
 
 
-try:
-    from .catalog_io import (
-        CatalogInputError, combined_sha256, load_category, optional_text,
-        parse_rarity, parse_rarities, piece_name, required_text,
-        source_id, validate_unique_names, value,
-    )
-except ImportError:  # direct script execution
-    from catalog_io import (
-        CatalogInputError, combined_sha256, load_category, optional_text,
-        parse_rarity, parse_rarities, piece_name, required_text,
-        source_id, validate_unique_names, value,
-    )
+from kb.db import database_conninfo
+from kb.paths import GENSHINDB_DIR
+from scripts.catalog_io import (
+    CatalogInputError, combined_sha256, load_category, optional_text,
+    parse_rarity, parse_rarities, piece_name, required_text,
+    source_id, validate_unique_names, value,
+)
 
-ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_CHARACTERS = ROOT / "data" / "genshindb" / "characters"
-DEFAULT_ARTIFACTS = ROOT / "data" / "genshindb" / "artifacts"
-DEFAULT_WEAPONS = ROOT / "data" / "genshindb" / "weapons"
+DEFAULT_CHARACTERS = GENSHINDB_DIR / "characters"
+DEFAULT_ARTIFACTS = GENSHINDB_DIR / "artifacts"
+DEFAULT_WEAPONS = GENSHINDB_DIR / "weapons"
 ARTIFACT_SLOTS = ("flower", "plume", "sands", "goblet", "circlet")
 
 
@@ -226,7 +220,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--artifacts", type=Path, default=Path(os.getenv("ARTIFACTS_DIR", DEFAULT_ARTIFACTS)), help="Directory of artifact JSON files or legacy aggregate JSON.")
     parser.add_argument("--weapons", type=Path, default=Path(os.getenv("WEAPONS_DIR", DEFAULT_WEAPONS)), help="Directory of weapon JSON files or legacy aggregate JSON.")
     parser.add_argument("--dry-run", action="store_true", help="Validate source JSON without connecting to PostgreSQL.")
-    parser.add_argument("--database-url", default=os.getenv("PG_APP_URL"), help="Connection URL for genshin_build_advisor.")
+    parser.add_argument("--database-url", default=database_conninfo(), help="Connection string for genshin_build_advisor (default: DB_* settings from .env).")
     parser.add_argument("--source-url", default="https://github.com/theBowja/genshin-db/tree/main/src/data/English")
     parser.add_argument("--source-version", default=None, help="Optional GenshinDB git commit/tag for reproducibility.")
     return parser.parse_args()
@@ -248,7 +242,7 @@ def main() -> int:
         if args.dry_run:
             print("Dry run only: no database changes were made.")
             return 0
-        if not args.database_url: raise RuntimeError("Set PG_APP_URL to the genshin_build_advisor database.")
+        if not args.database_url: raise RuntimeError("Fill in DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD in .env (see .env.example).")
 
         import psycopg
         from psycopg.types.json import Jsonb

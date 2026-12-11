@@ -1,0 +1,29 @@
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    container_name: arcanum-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+
+# docker compose up -d
+# docker compose ps
+# Tunggu sampai STATUS menunjukkan healthy, lalu lanjutkan:
+# python -m scripts.init_database --with-pgvector
+# python -m scripts.load_json
+# python -m scripts.migrate_database
+# python -m scripts.check_parser_catalog

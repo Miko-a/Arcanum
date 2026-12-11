@@ -1,0 +1,1912 @@
+{
+  "created_at": "2026-12-10T19:47:15",
+  "parser": "offline",
+  "retrieval": {
+    "k": 6,
+    "summary": {
+      "rules": {
+        "status_accuracy": 1.0,
+        "hit": 1.0,
+        "recall": 1.0,
+        "mrr": 0.977,
+        "other": 0.0,
+        "excluded_total": 0
+      },
+      "plain": {
+        "status_accuracy": 0.786,
+        "hit": 1.0,
+        "recall": 0.97,
+        "mrr": 0.689,
+        "other": 0.212,
+        "excluded_total": 5
+      },
+      "by_category": {
+        "topic": {
+          "questions": 5,
+          "rules": {
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "plain": {
+            "recall": 1.0,
+            "mrr": 0.667
+          }
+        },
+        "role": {
+          "questions": 3,
+          "rules": {
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "plain": {
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "role_gate": {
+          "questions": 2,
+          "rules": {
+            "status_accuracy": 1.0
+          },
+          "plain": {
+            "status_accuracy": 0.0
+          }
+        },
+        "team": {
+          "questions": 3,
+          "rules": {
+            "recall": 1.0,
+            "mrr": 0.833
+          },
+          "plain": {
+            "recall": 1.0,
+            "mrr": 0.667
+          }
+        },
+        "condition": {
+          "questions": 7,
+          "rules": {
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "plain": {
+            "recall": 1.0,
+            "mrr": 0.5
+          }
+        },
+        "item": {
+          "questions": 2,
+          "rules": {
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "plain": {
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "name": {
+          "questions": 2,
+          "rules": {
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "plain": {
+            "recall": 0.667,
+            "mrr": 0.667
+          }
+        },
+        "gate": {
+          "questions": 4,
+          "rules": {
+            "status_accuracy": 1.0
+          },
+          "plain": {
+            "status_accuracy": 0.0
+          }
+        }
+      }
+    },
+    "questions": [
+      {
+        "id": "topic-nahida-artifact",
+        "category": "topic",
+        "question": "nahida artifact apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "nahida artifact apa",
+          "character": "nahida",
+          "role": null,
+          "team": null,
+          "topic": "artifact",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Nahida | Artifact - General - Deepwood Memories",
+            "Nahida | Artifact - General - Instructor",
+            "Nahida | Weapon ranking",
+            "Nahida | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Nahida | Weapon ranking",
+            "Nahida | Main stats",
+            "Nahida | Artifact - General - Deepwood Memories",
+            "Nahida | Artifact - General - Instructor",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.3333333333333333,
+          "excluded": 0,
+          "other": 0.3333333333333333
+        }
+      },
+      {
+        "id": "topic-furina-weapon",
+        "category": "topic",
+        "question": "senjata terbaik buat furina apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "senjata terbaik buat furina apa",
+          "character": "furina",
+          "role": null,
+          "team": null,
+          "topic": "weapon",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Furina | Weapon ranking",
+            "Furina | Artifact - General - Golden Troupe",
+            "Furina | Artifact - General - Tenacity of the Millelith",
+            "Furina | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Furina | Weapon ranking",
+            "Furina | Artifact - General - Golden Troupe",
+            "Furina | Artifact - General - Tenacity of the Millelith",
+            "Furina | Main stats",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Nahida | Weapon ranking"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.3333333333333333
+        }
+      },
+      {
+        "id": "topic-neuvillette-main-stats",
+        "category": "topic",
+        "question": "neuvillette main stat sands apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "neuvillette main stat sands apa",
+          "character": "neuvillette",
+          "role": null,
+          "team": null,
+          "topic": "main_stats",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Neuvillette | Main stats",
+            "Neuvillette | Weapon overview",
+            "Neuvillette | Weapon ranking",
+            "Neuvillette | Artifact - General - 2PC HP% Combinations",
+            "Neuvillette | Artifact - General - Marechaussee Hunter",
+            "Neuvillette | Artifact - General - Night of the Sky's Unveiling"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Neuvillette | Main stats",
+            "Neuvillette | Weapon overview",
+            "Kinich | Main stats",
+            "Neuvillette | Weapon ranking",
+            "Nahida | Main stats",
+            "Neuvillette | Artifact - General - 2PC HP% Combinations"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.3333333333333333
+        }
+      },
+      {
+        "id": "topic-kinich-weapon",
+        "category": "topic",
+        "question": "kinich pakai senjata apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "kinich pakai senjata apa",
+          "character": "kinich",
+          "role": null,
+          "team": null,
+          "topic": "weapon",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Kinich | Weapon ranking",
+            "Kinich | Weapon overview",
+            "Kinich | Main stats",
+            "Kinich | Artifact - General - Obsidian Codex",
+            "Kinich | Artifact - General - Unfinished Reverie"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Kinich | Main stats",
+            "Kinich | Weapon ranking",
+            "Kinich | Weapon overview",
+            "Arlecchino | Weapon ranking - Overload",
+            "Raiden Shogun | Weapon overview",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.5,
+          "excluded": 0,
+          "other": 0.5
+        }
+      },
+      {
+        "id": "topic-mualani-artifact",
+        "category": "topic",
+        "question": "mualani artifact yang bagus apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "mualani artifact yang bagus apa",
+          "character": "mualani",
+          "role": null,
+          "team": null,
+          "topic": "artifact",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Mualani | Artifact - General - Obsidian Codex",
+            "Mualani | Artifact - General - 2PC Hydro / HP% / EM Combinations",
+            "Mualani | Artifact - General - Heart of Depth",
+            "Mualani | Weapon overview",
+            "Mualani | Weapon ranking",
+            "Mualani | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Mualani | Weapon overview",
+            "Mualani | Artifact - General - Obsidian Codex",
+            "Mualani | Artifact - General - 2PC Hydro / HP% / EM Combinations",
+            "Mualani | Weapon ranking",
+            "Mualani | Main stats",
+            "Mualani | Artifact - General - Heart of Depth"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.5,
+          "excluded": 0,
+          "other": 0.0
+        }
+      },
+      {
+        "id": "role-mavuika-support",
+        "category": "role",
+        "question": "mavuika support artifact apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "mavuika support artifact apa",
+          "character": "mavuika",
+          "role": "support",
+          "team": null,
+          "topic": "artifact",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Mavuika | Artifact - Support - Obsidian Codex",
+            "Mavuika | Artifact - Support - Scroll of the Hero of Cinder City",
+            "Mavuika | Weapon overview",
+            "Mavuika | Main stats",
+            "Mavuika | Weapon ranking - Melt",
+            "Mavuika | Weapon ranking - Overload"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Mavuika | Artifact - Support - Obsidian Codex",
+            "Mavuika | Artifact - Support - Scroll of the Hero of Cinder City",
+            "Mavuika | Artifact - Main DPS - Obsidian Codex",
+            "Mavuika | Weapon overview",
+            "Mavuika | Main stats",
+            "Mavuika | Weapon ranking - Melt"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 1,
+          "other": 0.0
+        }
+      },
+      {
+        "id": "role-raiden-main-dps",
+        "category": "role",
+        "question": "raiden main dps artifact apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "raiden main dps artifact apa",
+          "character": "raiden",
+          "role": "on_field_dps",
+          "team": null,
+          "topic": "artifact",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Main DPS - Night of the Sky's Unveiling",
+            "Raiden Shogun | Weapon overview",
+            "Raiden Shogun | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds",
+            "Raiden Shogun | Artifact - Main DPS - Night of the Sky's Unveiling"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 2,
+          "other": 0.0
+        }
+      },
+      {
+        "id": "role-furina-support",
+        "category": "role",
+        "question": "furina support build",
+        "expected_status": "ok",
+        "query": {
+          "text": "furina support build",
+          "character": "furina",
+          "role": "support",
+          "team": null,
+          "topic": null,
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Furina | Weapon ranking",
+            "Furina | Artifact - General - Golden Troupe",
+            "Furina | Main stats",
+            "Furina | Artifact - General - Tenacity of the Millelith"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Furina | Weapon ranking",
+            "Furina | Artifact - General - Golden Troupe",
+            "Furina | Main stats",
+            "Furina | Artifact - General - Tenacity of the Millelith",
+            "Nahida | Main stats",
+            "Gaming | Artifact - General - Night of the Sky's Unveiling"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.3333333333333333
+        }
+      },
+      {
+        "id": "role-nahida-main-dps",
+        "category": "role_gate",
+        "question": "nahida main dps",
+        "expected_status": "constraint_not_met",
+        "query": {
+          "text": "nahida main dps",
+          "character": "nahida",
+          "role": "on_field_dps",
+          "team": null,
+          "topic": null,
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "constraint_not_met",
+          "status_correct": true,
+          "top": []
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": false,
+          "top": [
+            "Nahida | Weapon ranking",
+            "Nahida | Main stats",
+            "Nahida | Artifact - General - Deepwood Memories",
+            "Nahida | Artifact - General - Instructor",
+            "Kinich | Main stats",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations"
+          ]
+        }
+      },
+      {
+        "id": "role-mavuika-healer",
+        "category": "role_gate",
+        "question": "mavuika healer bisa ga?",
+        "expected_status": "constraint_not_met",
+        "query": {
+          "text": "mavuika healer bisa ga?",
+          "character": "mavuika",
+          "role": "pure_support",
+          "team": null,
+          "topic": null,
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "constraint_not_met",
+          "status_correct": true,
+          "top": []
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": false,
+          "top": [
+            "Mavuika | Artifact - Support - Obsidian Codex",
+            "Mavuika | Artifact - Main DPS - Obsidian Codex",
+            "Mavuika | Main stats",
+            "Mavuika | Artifact - Support - Scroll of the Hero of Cinder City",
+            "Mavuika | Weapon overview",
+            "Furina | Main stats"
+          ]
+        }
+      },
+      {
+        "id": "team-raiden-lunar",
+        "category": "team",
+        "question": "raiden tim lunar senjata apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "raiden tim lunar senjata apa",
+          "character": "raiden",
+          "role": null,
+          "team": "lunar",
+          "topic": "weapon",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Weapon ranking - Lunar Team",
+            "Raiden Shogun | Weapon overview",
+            "Raiden Shogun | Artifact - Main DPS - Night of the Sky's Unveiling",
+            "Raiden Shogun | Artifact - Reaction DPS - Silken Moon's Serenade",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Main DPS - Night of the Sky's Unveiling",
+            "Raiden Shogun | Weapon ranking - Lunar Team",
+            "Raiden Shogun | Weapon overview",
+            "Raiden Shogun | Artifact - Reaction DPS - Silken Moon's Serenade",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.5,
+          "excluded": 0,
+          "other": 0.0
+        }
+      },
+      {
+        "id": "team-arlecchino-overload",
+        "category": "team",
+        "question": "arlecchino tim overload senjata apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "arlecchino tim overload senjata apa",
+          "character": "arlecchino",
+          "role": null,
+          "team": "overload",
+          "topic": "weapon",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Arlecchino | Weapon ranking - Overload",
+            "Arlecchino | Weapon overview",
+            "Arlecchino | Main stats",
+            "Arlecchino | Artifact - General - 2PC Combinations",
+            "Arlecchino | Artifact - General - Fragment of Harmonic Whimsy",
+            "Arlecchino | Artifact - General - Gladiator's Finale"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Arlecchino | Weapon ranking - Overload",
+            "Arlecchino | Weapon overview",
+            "Arlecchino | Main stats",
+            "Arlecchino | Weapon ranking - Vape",
+            "Kinich | Main stats",
+            "Arlecchino | Artifact - General - 2PC Combinations"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 1,
+          "other": 0.16666666666666666
+        }
+      },
+      {
+        "id": "team-mavuika-melt",
+        "category": "team",
+        "question": "mavuika melt pakai senjata apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "mavuika melt pakai senjata apa",
+          "character": "mavuika",
+          "role": null,
+          "team": "melt",
+          "topic": "weapon",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Mavuika | Weapon overview",
+            "Mavuika | Weapon ranking - Melt",
+            "Mavuika | Main stats",
+            "Mavuika | Artifact - Main DPS - Obsidian Codex",
+            "Mavuika | Artifact - Support - Obsidian Codex",
+            "Mavuika | Artifact - Support - Scroll of the Hero of Cinder City"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.5,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Mavuika | Weapon overview",
+            "Mavuika | Weapon ranking - Melt",
+            "Mavuika | Main stats",
+            "Mavuika | Artifact - Main DPS - Obsidian Codex",
+            "Mavuika | Artifact - Support - Obsidian Codex",
+            "Mavuika | Weapon ranking - Overload"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.5,
+          "excluded": 1,
+          "other": 0.0
+        }
+      },
+      {
+        "id": "condition-nahida-deepwood-covered",
+        "category": "condition",
+        "question": "nahida pakai artifact apa kalau teman sudah pakai deepwood",
+        "expected_status": "ok",
+        "query": {
+          "text": "nahida pakai artifact apa kalau teman sudah pakai deepwood",
+          "character": "nahida",
+          "role": null,
+          "team": null,
+          "topic": "artifact",
+          "conditions": [
+            "deepwood_covered"
+          ],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Nahida | Artifact - General - Instructor",
+            "Nahida | Artifact - General - Deepwood Memories",
+            "Nahida | Weapon ranking",
+            "Nahida | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Nahida | Artifact - General - Deepwood Memories",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Nahida | Artifact - General - Instructor",
+            "Nahida | Weapon ranking",
+            "Nahida | Main stats",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.3333333333333333,
+          "excluded": 0,
+          "other": 0.3333333333333333
+        }
+      },
+      {
+        "id": "condition-raiden-sole-electro",
+        "category": "condition",
+        "question": "raiden satu-satunya electro di tim, artifact apa?",
+        "expected_status": "ok",
+        "query": {
+          "text": "raiden satu-satunya electro di tim, artifact apa?",
+          "character": "raiden",
+          "role": null,
+          "team": null,
+          "topic": "artifact",
+          "conditions": [
+            "sole_electro"
+          ],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Reaction DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds",
+            "Raiden Shogun | Artifact - Reaction DPS - Flower of Paradise Lost"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Reaction DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        }
+      },
+      {
+        "id": "condition-raiden-hyperbloom-deepwood",
+        "category": "condition",
+        "question": "raiden hyperbloom artifact apa kalau deepwood sudah dipegang teman",
+        "expected_status": "ok",
+        "query": {
+          "text": "raiden hyperbloom artifact apa kalau deepwood sudah dipegang teman",
+          "character": "raiden",
+          "role": null,
+          "team": "hyperbloom",
+          "topic": "artifact",
+          "conditions": [
+            "deepwood_covered"
+          ],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Reaction DPS - Flower of Paradise Lost",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Raiden Shogun | Artifact - Main DPS - Night of the Sky's Unveiling"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Raiden Shogun | Artifact - Reaction DPS - Flower of Paradise Lost",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Night of the Sky's Unveiling"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.5,
+          "excluded": 0,
+          "other": 0.0
+        }
+      },
+      {
+        "id": "condition-gaming-vape",
+        "category": "condition",
+        "question": "gaming tim vape artifact apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "gaming tim vape artifact apa",
+          "character": "gaming",
+          "role": null,
+          "team": "vape",
+          "topic": "artifact",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Gaming | Artifact - General - Crimson Witch of Flames",
+            "Gaming | Artifact - General - Gilded Dreams",
+            "Gaming | Artifact - General - Marechaussee Hunter",
+            "Gaming | Artifact - General - Unfinished Reverie",
+            "Gaming | Artifact - General - Night of the Sky's Unveiling",
+            "Gaming | Artifact - General - Long Night's Oath"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Gaming | Artifact - General - Crimson Witch of Flames",
+            "Arlecchino | Weapon ranking - Vape",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Gaming | Weapon ranking"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.3333333333333333,
+          "excluded": 0,
+          "other": 0.6666666666666666
+        }
+      },
+      {
+        "id": "condition-neuvillette-lunar",
+        "category": "condition",
+        "question": "neuvillette tim lunar artifact apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "neuvillette tim lunar artifact apa",
+          "character": "neuvillette",
+          "role": null,
+          "team": "lunar",
+          "topic": "artifact",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Neuvillette | Artifact - General - Night of the Sky's Unveiling",
+            "Neuvillette | Artifact - General - 2PC HP% Combinations",
+            "Neuvillette | Artifact - General - Marechaussee Hunter",
+            "Neuvillette | Weapon overview",
+            "Neuvillette | Weapon ranking",
+            "Neuvillette | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Neuvillette | Weapon overview",
+            "Neuvillette | Weapon ranking",
+            "Neuvillette | Artifact - General - Night of the Sky's Unveiling",
+            "Gaming | Artifact - General - Night of the Sky's Unveiling",
+            "Neuvillette | Artifact - General - 2PC HP% Combinations",
+            "Neuvillette | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.3333333333333333,
+          "excluded": 0,
+          "other": 0.16666666666666666
+        }
+      },
+      {
+        "id": "condition-yae-f2p",
+        "category": "condition",
+        "question": "senjata f2p buat yae miko",
+        "expected_status": "ok",
+        "query": {
+          "text": "senjata f2p buat yae miko",
+          "character": "yae miko",
+          "role": null,
+          "team": null,
+          "topic": "weapon",
+          "conditions": [
+            "f2p"
+          ],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Yae Miko | Weapon overview",
+            "Yae Miko | Weapon ranking",
+            "Yae Miko | Main stats",
+            "Yae Miko | Artifact - General - Golden Troupe",
+            "Yae Miko | Artifact - General - Disenchantment in Deep Shadow",
+            "Yae Miko | Artifact - General - Gilded Dreams"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Yae Miko | Main stats",
+            "Yae Miko | Weapon overview",
+            "Yae Miko | Artifact - General - Golden Troupe",
+            "Yae Miko | Weapon ranking",
+            "Yae Miko | Artifact - General - Disenchantment in Deep Shadow",
+            "Kinich | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.5,
+          "excluded": 0,
+          "other": 0.16666666666666666
+        }
+      },
+      {
+        "id": "condition-mualani-sacrificial-jade",
+        "category": "condition",
+        "question": "mualani pakai sacrificial jade, artifact apa?",
+        "expected_status": "ok",
+        "query": {
+          "text": "mualani pakai sacrificial jade, artifact apa?",
+          "character": "mualani",
+          "role": null,
+          "team": null,
+          "topic": "artifact",
+          "conditions": [
+            "sacrificial_jade"
+          ],
+          "mentioned_items": [
+            "Sacrificial Jade"
+          ],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Mualani | Artifact - General - Heart of Depth",
+            "Mualani | Artifact - General - Obsidian Codex",
+            "Mualani | Weapon overview",
+            "Mualani | Artifact - General - 2PC Hydro / HP% / EM Combinations",
+            "Mualani | Weapon ranking",
+            "Mualani | Main stats"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Mualani | Weapon overview",
+            "Mualani | Artifact - General - Heart of Depth",
+            "Mualani | Weapon ranking",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Mualani | Artifact - General - Obsidian Codex",
+            "Neuvillette | Weapon ranking"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 0.5,
+          "excluded": 0,
+          "other": 0.3333333333333333
+        }
+      },
+      {
+        "id": "item-raiden-gilded",
+        "category": "item",
+        "question": "raiden boleh pakai gilded dreams?",
+        "expected_status": "ok",
+        "query": {
+          "text": "raiden boleh pakai gilded dreams?",
+          "character": "raiden",
+          "role": null,
+          "team": null,
+          "topic": null,
+          "conditions": [],
+          "mentioned_items": [
+            "Gilded Dreams"
+          ],
+          "intent": "check_item_eligibility",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Reaction DPS - Flower of Paradise Lost",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - Gilded Dreams",
+            "Gaming | Artifact - General - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Reaction DPS - Flower of Paradise Lost"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.16666666666666666
+        }
+      },
+      {
+        "id": "item-gaming-marechaussee",
+        "category": "item",
+        "question": "gaming bisa pakai marechaussee?",
+        "expected_status": "ok",
+        "query": {
+          "text": "gaming bisa pakai marechaussee?",
+          "character": "gaming",
+          "role": null,
+          "team": null,
+          "topic": null,
+          "conditions": [],
+          "mentioned_items": [
+            "Marechaussee Hunter"
+          ],
+          "intent": "check_item_eligibility",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Gaming | Artifact - General - Marechaussee Hunter",
+            "Gaming | Artifact - General - Night of the Sky's Unveiling",
+            "Gaming | Weapon ranking",
+            "Gaming | Artifact - General - Crimson Witch of Flames",
+            "Gaming | Main stats",
+            "Gaming | Artifact - General - Unfinished Reverie"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Gaming | Artifact - General - Marechaussee Hunter",
+            "Neuvillette | Artifact - General - 2PC HP% Combinations",
+            "Gaming | Artifact - General - Night of the Sky's Unveiling",
+            "Neuvillette | Artifact - General - Marechaussee Hunter",
+            "Gaming | Weapon ranking",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.5
+        }
+      },
+      {
+        "id": "name-arlecchino-typo",
+        "category": "name",
+        "question": "arlechino artifact apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "arlechino artifact apa",
+          "character": "arlechino",
+          "role": null,
+          "team": null,
+          "topic": "artifact",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Arlecchino | Artifact - General - 2PC Combinations",
+            "Arlecchino | Artifact - General - Gladiator's Finale",
+            "Arlecchino | Artifact - General - Fragment of Harmonic Whimsy",
+            "Arlecchino | Weapon overview",
+            "Arlecchino | Main stats",
+            "Arlecchino | Weapon ranking - Overload"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Arlecchino | Artifact - General - 2PC Combinations",
+            "Arlecchino | Weapon overview",
+            "Arlecchino | Artifact - General - Gladiator's Finale",
+            "Arlecchino | Artifact - General - Fragment of Harmonic Whimsy",
+            "Arlecchino | Main stats",
+            "Arlecchino | Weapon ranking - Overload"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        }
+      },
+      {
+        "id": "name-raiden-alias",
+        "category": "name",
+        "question": "ei senjata apa",
+        "expected_status": "ok",
+        "query": {
+          "text": "ei senjata apa",
+          "character": "ei",
+          "role": null,
+          "team": null,
+          "topic": "weapon",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Weapon overview",
+            "Raiden Shogun | Weapon ranking - Durincole Team",
+            "Raiden Shogun | Weapon ranking - Lunar Team",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories"
+          ],
+          "hit": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0,
+          "excluded": 0,
+          "other": 0.0
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": true,
+          "top": [
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Kinich | Main stats",
+            "Raiden Shogun | Weapon overview",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Arlecchino | Weapon ranking - Overload"
+          ],
+          "hit": 1.0,
+          "recall": 0.3333333333333333,
+          "mrr": 0.3333333333333333,
+          "excluded": 0,
+          "other": 0.3333333333333333
+        }
+      },
+      {
+        "id": "gate-out-of-scope",
+        "category": "gate",
+        "question": "hitung damage raiden pakai engulfing",
+        "expected_status": "out_of_scope",
+        "query": {
+          "text": "hitung damage raiden pakai engulfing",
+          "character": "raiden",
+          "role": null,
+          "team": null,
+          "topic": null,
+          "conditions": [],
+          "mentioned_items": [
+            "Engulfing Lightning"
+          ],
+          "intent": "out_of_scope",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "out_of_scope",
+          "status_correct": true,
+          "top": []
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": false,
+          "top": [
+            "Raiden Shogun | Weapon overview",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Weapon ranking - Durincole Team",
+            "Raiden Shogun | Weapon ranking - Lunar Team",
+            "Raiden Shogun | Main stats",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate"
+          ]
+        }
+      },
+      {
+        "id": "gate-no-character",
+        "category": "gate",
+        "question": "artifact apa yang bagus?",
+        "expected_status": "needs_clarification",
+        "query": {
+          "text": "artifact apa yang bagus?",
+          "character": null,
+          "role": null,
+          "team": null,
+          "topic": "artifact",
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "needs_clarification",
+          "status_correct": true,
+          "top": []
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": false,
+          "top": [
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - Gilded Dreams",
+            "Raiden Shogun | Artifact - Reaction DPS - Deepwood Memories",
+            "Raiden Shogun | Artifact - Main DPS - Emblem of Severed Fate",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds",
+            "Kinich | Main stats"
+          ]
+        }
+      },
+      {
+        "id": "gate-unknown-character",
+        "category": "gate",
+        "question": "build naruto dong",
+        "expected_status": "invalid_character",
+        "query": {
+          "text": "build naruto dong",
+          "character": "naruto",
+          "role": null,
+          "team": null,
+          "topic": null,
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "invalid_character",
+          "status_correct": true,
+          "top": []
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": false,
+          "top": [
+            "Kinich | Main stats",
+            "Yae Miko | Main stats",
+            "Nahida | Main stats",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations",
+            "Raiden Shogun | Artifact - Main DPS - A Day Carved From Rising Winds",
+            "Furina | Main stats"
+          ]
+        }
+      },
+      {
+        "id": "gate-no-guide",
+        "category": "gate",
+        "question": "build kaeya",
+        "expected_status": "data_unavailable",
+        "query": {
+          "text": "build kaeya",
+          "character": "kaeya",
+          "role": null,
+          "team": null,
+          "topic": null,
+          "conditions": [],
+          "mentioned_items": [],
+          "intent": "build_recommendation",
+          "parser": "offline",
+          "parser_note": null
+        },
+        "rules": {
+          "status": "data_unavailable",
+          "status_correct": true,
+          "top": []
+        },
+        "plain": {
+          "status": "ok",
+          "status_correct": false,
+          "top": [
+            "Kinich | Main stats",
+            "Yae Miko | Main stats",
+            "Yae Miko | Weapon overview",
+            "Nahida | Main stats",
+            "Yae Miko | Weapon ranking",
+            "Raiden Shogun | Artifact - Reaction DPS - 2PC EM Combinations"
+          ]
+        }
+      }
+    ]
+  },
+  "answers": {
+    "k": 6,
+    "summary": {
+      "status_accuracy": 1.0,
+      "modes": {
+        "llm": 22,
+        "fallback": 0,
+        "rule": 6
+      },
+      "grounded_rate": 1,
+      "answer_items_found": 1.0,
+      "answers_with_warnings": 0,
+      "fallback_reasons": [],
+      "avg_generation_ms": 1245.4
+    },
+    "questions": [
+      {
+        "id": "topic-nahida-artifact",
+        "category": "topic",
+        "question": "nahida artifact apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 893.9,
+        "answer": "- Deepwood Memories (Primary option, #1) – biasanya menjadi best‑in‑slot karena Tri‑Karma Purification menghitung sebagai damage Elemental Skill sehingga tidak ada masalah uptime dan terus memperbarui Dendro RES.\n- Instructor (Alternative option, #2) – dapat dipilih bila rekan tim sudah memakai Deepwood Memories. Catatan: hanya jika rekan setim sudah memakai Deepwood Memories / set pendukung.",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "topic-furina-weapon",
+        "category": "topic",
+        "question": "senjata terbaik buat furina apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1382.2,
+        "answer": "- Favonius Sword (R5). Notes: Karena Furina membutuhkan Energy Recharge yang sangat tinggi saat menjadi satu‑satunya unit Hydro dalam tim, Favonius Sword sering menjadi salah satu pilihan terbaik untuk menyediakan Energy bagi dirinya dan tim.\n- Splendor of Tranquil Waters (R1). Notes: Pilihan terbaik Furina untuk damage pribadi, meskipun harus memakai Sands Energy Recharge. Perlu diingat bahwa opsi dengan dukungan tim seperti Favonius Sword atau Freedom‑Sworn dapat lebih baik.\n- Key of Khaj‑Nisut (R1). Notes: Steroid HP% yang besar sangat bagus untuk damage Furina sendiri, dan buff Elemental Mastery tim biasanya menjadikannya pilihan utama pada tim Vaporize atau Lunar.\n- Freedom‑Sworn (R1). Notes: Pilihan support yang bagus bila DPS tim dapat memanfaatkan efeknya dan kebutuhan Energy Recharge Furina sudah terpenuhi, contohnya pada tim Skirk.\n- Serenity's Call (R5). Catatan F2P: Opsi F2P ketika damage pribadi Furina relevan dan ia membutuhkan Energy; bekerja sangat baik bila Passive-nya teraktivasi penuh, meski dapat kalah oleh Wolf Fang (Battle Pass) pada kebutuhan Energy Recharge yang rendah."
+      },
+      {
+        "id": "topic-neuvillette-main-stats",
+        "category": "topic",
+        "question": "neuvillette main stat sands apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 920.5,
+        "answer": "Sands: HP% (sesuai dengan panduan utama artefak)."
+      },
+      {
+        "id": "topic-kinich-weapon",
+        "category": "topic",
+        "question": "kinich pakai senjata apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1164.0,
+        "answer": "- Fang of the Mountain King (R1)\n- Serpent Spine (R5) – Notes: Assumes 5 stacks on Passive.\n- A Thousand Blazing Suns (R1) – Notes: Not full uptime.\n- Serpent Spine (R1) – Notes: Assumes 5 stacks on Passive.\n- A Teaspoon of Transcendence (R1)"
+      },
+      {
+        "id": "topic-mualani-artifact",
+        "category": "topic",
+        "question": "mualani artifact yang bagus apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1158.6,
+        "answer": "- Obsidian Codex – pilihan utama untuk General. Memberikan DMG% dan CRIT Rate yang sangat tinggi.\n- Heart of Depth – pilihan alternatif nomor 2 untuk General. Hanya dipakai bila menggunakan Sacrificial Jade, karena mengelola CRIT Rate Obsidian Codex bisa sulit. (Catatan: masih sub‑optimal.)\n- 2PC Hydro / HP% / EM Combinations – pilihan placeholder nomor 3 untuk General. Sama seperti Heart of Depth, pilihan stat 2P tergantung keseimbangan build, namun tidak dianggap optimal. (Catatan: opsi sementara, bukan pilihan optimal.)",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "role-mavuika-support",
+        "category": "role",
+        "question": "mavuika support artifact apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1292.4,
+        "answer": "- Obsidian Codex (primary option #1)\n- Scroll of the Hero of Cinder City (alternative option #2)"
+      },
+      {
+        "id": "role-raiden-main-dps",
+        "category": "role",
+        "question": "raiden main dps artifact apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1335.5,
+        "answer": "- Emblem of Severed Fate (utama, peringkat 1) – pilihan utama untuk Main DPS, memanfaatkan Energy Recharge tinggi yang dibangun Raiden.\n- Night of the Sky's Unveiling (alternatif, peringkat 2) – pilihan terbaik pada tim Lunar. *Catatan: hanya jika tim Lunar.*\n- Gilded Dreams (alternatif, peringkat 3) – cocok untuk tim Hyperbloom atau Aggravate. *Catatan: hanya jika tim Aggravate atau tim Hyperbloom.*\n- A Day Carved From Rising Winds (alternatif, peringkat 4) – opsi placeholder yang sedikit lebih baik daripada kombinasi 2‑piece.",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "role-furina-support",
+        "category": "role",
+        "question": "furina support build",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1659.8,
+        "answer": "Weapon (urutan ranking):\n- Favonius Sword (R5). Notes: Karena Furina membutuhkan Energy Recharge yang sangat tinggi saat menjadi satu‑satunya unit Hydro, Favonius Sword sering menjadi pilihan terbaik untuk menyediakan Energy bagi dirinya dan tim.\n- Splendor of Tranquil Waters (R1). Notes: Pilihan terbaik untuk damage pribadi Furina, meskipun harus memakai Sands Energy Recharge. Namun opsi support tim seperti Favonius Sword atau Freedom‑Sworn dapat lebih baik.\n- Key of Khaj‑Nisut (R1). Notes: Steroid HP% besar sangat bagus untuk damage Furina, dan buff Elemental Mastery tim membuatnya pilihan utama pada tim Vaporize atau Lunar.\n- Freedom‑Sworn (R1). Notes: Pilihan support yang baik bila DPS tim dapat memanfaatkan efeknya dan kebutuhan Energy Recharge Furina terpenuhi, contohnya pada tim Skirk.\n- Serenity's Call (R5). Notes: Opsi F2P ketika damage pribadi Furina relevan dan ia membutuhkan Energy; bekerja sangat baik bila Passifnya teraktivasi penuh, meski dapat kalah oleh Wolf Fang dari Battle Pass pada kebutuhan Energy Recharge rendah.\n\nArtifact set (General):\n- Golden Troupe – primary option #1. Notes: Pilihan tak terbantahkan untuk damage pribadi Furina, meski sering kalah bila DPS utama tim dapat memanfaatkan Tenacity of the Millelith.\n- Tenacity of the Millelith – alternatif option #2. Notes: Sering menjadi pilihan terbaik di banyak tim Furina; ia mudah mempertahankan uptime buff ATK% tim, sementara efek 2‑piece tetap membantu damage pribadi.\n\nMain stats (sesuai guide):\n- Sands: Energy Recharge (atau HP% bila diperlukan)\n- Goblet: HP% (atau Hydro DMG% bila tim tidak memberikan banyak buff DMG%)\n- Circlet: CRIT Rate / CRIT DMG",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "role-nahida-main-dps",
+        "category": "role_gate",
+        "question": "nahida main dps",
+        "status": "constraint_not_met",
+        "status_correct": true,
+        "mode": "rule",
+        "fallback_reason": null,
+        "grounded": null,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": null,
+        "answer": "Di tier list Prydwen, Nahida hanya Pure Support / Sustain (T1.5, high app); bukan On-Field DPS."
+      },
+      {
+        "id": "role-mavuika-healer",
+        "category": "role_gate",
+        "question": "mavuika healer bisa ga?",
+        "status": "constraint_not_met",
+        "status_correct": true,
+        "mode": "rule",
+        "fallback_reason": null,
+        "grounded": null,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": null,
+        "answer": "Di tier list Prydwen, Mavuika hanya On-Field DPS (T0, expert (-2)) dan Damage Support (T1); bukan Pure Support / Sustain."
+      },
+      {
+        "id": "team-raiden-lunar",
+        "category": "team",
+        "question": "raiden tim lunar senjata apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1197.2,
+        "answer": "- Engulfing Lightning (R1)\n- Staff of Homa (R1)\n- Deathmatch (R1)\n- Favonius Lance (R5)   (catatan: hanya jika menginginkan peningkatan Energy Restore tim)",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "team-arlecchino-overload",
+        "category": "team",
+        "question": "arlecchino tim overload senjata apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1623.6,
+        "answer": "- Crimson Moon's Semblance (R1) – nilai relatif solo 131%\n- Primordial Jade Winged‑Spear (R1) – nilai relatif solo 112%\n- Deathmatch (R5) – nilai relatif solo 109%; Catatan: Single Target\n- Staff of Homa (R1) – nilai relatif solo 109%\n- Fractured Halo (R1) – nilai relatif solo 109%"
+      },
+      {
+        "id": "team-mavuika-melt",
+        "category": "team",
+        "question": "mavuika melt pakai senjata apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1111.7,
+        "answer": "- A Thousand Blazing Suns (R1) – nilai relatif tim 121.6 %, solo 122.3 %\n- Serpent Spine (R5) – nilai relatif tim 106.3 %, solo 106.6 % (Catatan: mempertimbangkan stack maksimal)\n- Verdict (R1) – nilai relatif tim 103.8 %, solo 103.9 %\n- Beacon of the Reed Sea (R1) – nilai relatif tim 103.1 %, solo 103.25 %\n- Serpent Spine (R1) – nilai relatif tim 100 %, solo 100 % (Catatan: mempertimbangkan stack maksimal)"
+      },
+      {
+        "id": "condition-nahida-deepwood-covered",
+        "category": "condition",
+        "question": "nahida pakai artifact apa kalau teman sudah pakai deepwood",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 880.9,
+        "answer": "- Set artefak: Instructor (alternatif #2 untuk General) – disarankan ketika rekan tim sudah memakai Deepwood Memories.\n- Stat utama:\n  - Sands: Elemental Mastery\n  - Goblet: Elemental Mastery (atau Dendro DMG% jika tim sudah full EM)\n  - Circlet: Elemental Mastery (atau CRIT Rate / CRIT DMG jika tim sudah full EM; gunakan CRIT Rate circlet bila memakai Favonius Codex).",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "condition-raiden-sole-electro",
+        "category": "condition",
+        "question": "raiden satu-satunya electro di tim, artifact apa?",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1330.7,
+        "answer": "Artifact – Reaction DPS\n- Flower of Paradise Lost (primary option #1 of 5) – hanya jika tim Hyperbloom dan rekan setim sudah memakai Deepwood Memories atau set pendukung.\n- Gilded Dreams (alternative option #4 of 5) – set yang sangat cocok bila Raiden satu‑satunya Electro di tim.\n- Deepwood Memories (alternative option #2 of 5) – pilihan terbaik bila tidak ada holder yang lebih baik.\n- 2PC EM Combinations (placeholder option #5 of 5) – opsi sementara, bukan pilihan optimal, dapat menjadi yang terbaik bila sub‑stat cukup baik.\n\nArtifact – Main DPS\n- Emblem of Severed Fate (primary option #1 of 4) – pilihan utama Raiden, memanfaatkan Energy Recharge tinggi.\n- A Day Carved From Rising Winds (alternative option #4 of 4) – placeholder yang sedikit lebih baik daripada kombinasi 2PC.",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "condition-raiden-hyperbloom-deepwood",
+        "category": "condition",
+        "question": "raiden hyperbloom artifact apa kalau deepwood sudah dipegang teman",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1710.1,
+        "answer": "- Flower of Paradise Lost – primary option #1 untuk Reaction DPS. Raiden’s best set bar none untuk damage Hyperbloom, dengan asumsi rekan tim sudah memakai set pendukung lain.\n\n- Emblem of Severed Fate – primary option #1 untuk Main DPS. Raiden’s best option, memanfaatkan Energy Recharge tinggi yang ia bangun.\n\n- Gilded Dreams – alternatif option #3 untuk Main DPS. Set yang bagus untuk tim Hyperbloom atau Aggravate on‑field.\n\n- Night of the Sky's Unveiling – alternatif option #2 untuk Main DPS. Raiden’s best option pada tim Lunar. *Catatan: hanya jika tim Lunar.*\n\n- 2PC EM Combinations – placeholder option #5 untuk Reaction DPS. Pilihan sementara yang dapat menjadi yang terbaik bila substat cukup baik. *Catatan: bukan pilihan optimal.*",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "condition-gaming-vape",
+        "category": "condition",
+        "question": "gaming tim vape artifact apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 2005.7,
+        "answer": "- Crimson Witch of Flames (primary pilihan #1) – set terbaik untuk tim Vape/Melt karena dapat mempertahankan stack tinggi pada bonus 4‑Piece dan sangat diuntungkan oleh peningkatan Vape / Melt.\n\n- Gilded Dreams (alternatif pilihan #4) – backup yang masuk akal karena memberikan banyak Elemental Mastery dan ATK%, meski statnya kurang berharga dibanding set lain.\n\n- Marechaussee Hunter (alternatif pilihan #3) – nilai set ini turun pada C6 karena CRIT Rate mudah overcap; biasanya diprioritaskan Crimson Witch.\n\n- Night of the Sky's Unveiling (alternatif pilihan #5) – dapat menjadi pilihan terbaik dalam tim Lunar‑Charged, bukan Vape/Melt.\n\n- Unfinished Reverie (alternatif pilihan #6) – hanya cocok jika dimainkan dalam tim Burning, bukan Vape/Melt.",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "condition-neuvillette-lunar",
+        "category": "condition",
+        "question": "neuvillette tim lunar artifact apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1379.0,
+        "answer": "- Marechaussee Hunter (primary option #1) – “Neuvillette’s undisputed best option, offering an obscene 36% CRIT Rate alongside 15 DMG% for his Charged Attacks.”\n- Night of the Sky's Unveiling (alternative option #3) – “A close second option to Marechaussee in teams with Columbina and Ineffa; the minor hit to his personal damage can be partly compensated for by the Lunar Reaction DMG% for the team.”\n- 2PC HP% Combinations (placeholder option #2) – “At 90% of Marechaussee's strength, it is solely used as for a filler build.” (Catatan: opsi sementara, bukan pilihan optimal)",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "condition-yae-f2p",
+        "category": "condition",
+        "question": "senjata f2p buat yae miko",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1158.7,
+        "answer": "- Echoes of the Heart (R5) – catatan: 100 % uptime, opsi F2P menurut guide.\n- Clash of Kings (R5) – opsi F2P menurut guide.\n- The Widsith (R5) – opsi F2P menurut guide.\n- Wandering Evenstar (R5) – opsi F2P menurut guide.\n- Blackcliff Agate (R1) – opsi F2P menurut guide."
+      },
+      {
+        "id": "condition-mualani-sacrificial-jade",
+        "category": "condition",
+        "question": "mualani pakai sacrificial jade, artifact apa?",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1129.8,
+        "answer": "- Obsidian Codex – primary option #1 untuk General (memberikan DMG% dan CRIT Rate tinggi).\n- Heart of Depth – alternatif opsi #2 untuk General, hanya dipilih bila memakai Sacrificial Jade karena sulit mengelola CRIT Rate yang tinggi dari Obsidian Codex (meski tetap sub‑optimal).\n- 2PC Hydro / HP% / EM Combinations – opsi placeholder #3 untuk General, memiliki efek yang sama dengan Heart of Depth dan dipilih tergantung keseimbangan stat build.",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "item-raiden-gilded",
+        "category": "item",
+        "question": "raiden boleh pakai gilded dreams?",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 855.0,
+        "answer": "Ya, Raiden Shogun dapat menggunakan Gilded Dreams, tetapi hanya pada kondisi berikut sesuai guide:\n\n- Main DPS: gunakan Gilded Dreams jika tim Anda berupa Aggravate atau Hyperbloom.\n- Reaction DPS: gunakan Gilded Dreams jika Raiden adalah satu‑satunya anggota Electro dalam tim.",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "item-gaming-marechaussee",
+        "category": "item",
+        "question": "gaming bisa pakai marechaussee?",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1017.8,
+        "answer": "Ya, Gaming dapat memakai Marechaussee Hunter pada set General.\n\nCatatan: Nilainya menurun pada C6 karena CRIT Rate mudah overcap, jadi set ini hanya cocok bila kamu tidak mencapai overcap CRIT Rate (misalnya tanpa C6 atau dengan weapon/Resonance yang tidak menambah banyak CRIT Rate).",
+        "answer_items_found": 1.0,
+        "answer_items_missing": []
+      },
+      {
+        "id": "name-arlecchino-typo",
+        "category": "name",
+        "question": "arlechino artifact apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 939.9,
+        "answer": "- Fragment of Harmonic Whimsy (primary option #1 of 3 for General)\n- Gladiator's Finale (alternative option #2 of 3 for General)\n- 2PC Combinations (placeholder option #3 of 3 for General; opsi sementara, bukan pilihan optimal)"
+      },
+      {
+        "id": "name-raiden-alias",
+        "category": "name",
+        "question": "ei senjata apa",
+        "status": "ok",
+        "status_correct": true,
+        "mode": "llm",
+        "fallback_reason": null,
+        "grounded": true,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": 1251.8,
+        "answer": "- Durincole Team\n  1. Engulfing Lightning (R1)\n  2. Fractured Halo (R1)\n  3. Staff of Homa (R1)\n  4. Deathmatch (R5)\n  5. Staff of the Scarlet Sands (R1)\n\n- Lunar Team\n  1. Engulfing Lightning (R1)\n  2. Staff of Homa (R1)\n  3. Deathmatch (R1)\n  4. Favonius Lance (R5)"
+      },
+      {
+        "id": "gate-out-of-scope",
+        "category": "gate",
+        "question": "hitung damage raiden pakai engulfing",
+        "status": "out_of_scope",
+        "status_correct": true,
+        "mode": "rule",
+        "fallback_reason": null,
+        "grounded": null,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": null,
+        "answer": "Di luar cakupan: sistem hanya merekomendasikan build (weapon, artifact, main stat) dari guide Prydwen; tidak menghitung damage atau menganalisis akun."
+      },
+      {
+        "id": "gate-no-character",
+        "category": "gate",
+        "question": "artifact apa yang bagus?",
+        "status": "needs_clarification",
+        "status_correct": true,
+        "mode": "rule",
+        "fallback_reason": null,
+        "grounded": null,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": null,
+        "answer": "Pertanyaan tidak menyebut karakter. Karakter mana yang dimaksud?"
+      },
+      {
+        "id": "gate-unknown-character",
+        "category": "gate",
+        "question": "build naruto dong",
+        "status": "invalid_character",
+        "status_correct": true,
+        "mode": "rule",
+        "fallback_reason": null,
+        "grounded": null,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": null,
+        "answer": "Karakter 'naruto' tidak ditemukan di katalog Genshin Impact."
+      },
+      {
+        "id": "gate-no-guide",
+        "category": "gate",
+        "question": "build kaeya",
+        "status": "data_unavailable",
+        "status_correct": true,
+        "mode": "rule",
+        "fallback_reason": null,
+        "grounded": null,
+        "grounding_issues": [],
+        "warnings": [],
+        "generation_ms": null,
+        "answer": "Kaeya ada di katalog, tetapi guide build-nya belum ada di basis pengetahuan."
+      }
+    ]
+  }
+}

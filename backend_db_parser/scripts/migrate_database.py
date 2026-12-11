@@ -1,13 +1,13 @@
 from __future__ import annotations
 import os, sys
-from pathlib import Path
 import psycopg
-ROOT=Path(__file__).resolve().parents[1]
-MIGRATION=ROOT/"database/migrations/001_actual_genshindb_source.sql"
+from kb.db import database_conninfo
+from kb.paths import DATABASE_DIR
+MIGRATION=DATABASE_DIR/"migrations/001_actual_genshindb_source.sql"
 def main():
-    url=os.getenv("PG_APP_URL")
+    url=database_conninfo()
     if not url:
-        print("Set PG_APP_URL to postgresql://.../genshin_build_advisor",file=sys.stderr); return 1
+        print("Fill in DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD in .env (see .env.example).",file=sys.stderr); return 1
     sql=MIGRATION.read_text(encoding="utf-8")
     try:
         with psycopg.connect(url) as conn:

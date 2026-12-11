@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 
 import pytest
 
@@ -10,10 +9,10 @@ from kb.parser_persistence import (
     build_entity_mentions,
     persist_parser_output,
 )
-from parse_prydwen import extract_build
+from prydwen.parser import extract_build
 
 
-ROOT = Path(__file__).resolve().parents[1]
+from kb.paths import ROOT
 
 
 def sample_parser_result() -> dict:
