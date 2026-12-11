@@ -8,6 +8,7 @@ from pathlib import Path
 
 from src.groq_client import GroqAPIError, GroqLLMClient, clean_json_text
 from src.grounding import build_deterministic_fallback, validate_grounding
+from src.parser_retriever import OnDemandParserRetriever, parser_output_to_chunks
 from src.rag_service import ArcanumRAGService
 from src.retriever_fixture import FixtureRetriever
 from src.schemas import RetrievedChunk, StructuredRetrievalQuery
@@ -184,6 +185,54 @@ class TestArcanumLLMAndGrounding(unittest.TestCase):
         fb = build_deterministic_fallback(q, chunks)
         report = validate_grounding(fb, q, chunks)
         self.assertTrue(report.passed, report.issues)
+
+    def test_12_parser_output_to_chunks_converts_prydwen_json(self) -> None:
+        sample_parsed = {
+            "character": "Nahida",
+            "source": {"url": "https://www.prydwen.gg/genshin-impact/characters/nahida"},
+            "build": {
+                "artifact_profiles": {
+                    "general": {
+                        "items": [
+                            {
+                                "name": "Deepwood Memories",
+                                "source_classification": "primary",
+                                "reason": "Best Dendro RES shred set.",
+                                "conditions": [],
+                            }
+                        ]
+                    }
+                },
+                "weapon_recommendations": {
+                    "groups": [
+                        {
+                            "team_view": None,
+                            "rows": [
+                                {"weapon": "A Thousand Floating Dreams", "refinement": 1, "notes": "Signature."},
+                                {"weapon": "Magic Guide", "refinement": 5, "notes": "Strong F2P EM option."},
+                            ],
+                        }
+                    ]
+                },
+            },
+        }
+        chunks = parser_output_to_chunks(sample_parsed)
+        self.assertEqual(len(chunks), 3)  # artifact + weapon(any) + weapon(F2P)
+        f2p_chunk = next(c for c in chunks if c.build_context_value == "F2P")
+        self.assertEqual(f2p_chunk.metadata.recommendations[0].canonical_name, "Magic Guide")
+
+    def test_13_on_demand_parser_missing_character_abstains_without_calling_stage2(self) -> None:
+        class MissingParserRetriever(OnDemandParserRetriever):
+            def _acquire_from_parser(self, character: str) -> list[RetrievedChunk]:
+                return []
+
+        retriever = MissingParserRetriever(fixture_path=None, verbose=False)
+        q = StructuredRetrievalQuery(character="Kaeya", category="weapon")
+        # If Stage 2 were called, FakeLLMClient would raise AssertionError because answer_text is None
+        service = ArcanumRAGService(FakeLLMClient(parsed_query=q, answer_text=None), retriever)
+        resp = service.ask("Weapon untuk Kaeya apa?")
+        self.assertEqual(resp.status, "insufficient_context")
+        self.assertEqual(resp.retrieved_chunks, [])
 
 
 if __name__ == "__main__":

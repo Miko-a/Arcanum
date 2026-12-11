@@ -33,10 +33,14 @@ Return ONLY a single valid JSON object matching this exact schema:
 
 Rules:
 1. Normalize character names (e.g., "Raiden" -> "Raiden Shogun", "Furina" -> "Furina").
-2. Normalize build_profile if mentioned (e.g., "DPS" / "Main DPS" -> "Main DPS", "Reaction DPS" / "Hyperbloom" -> "Reaction DPS", "Support" -> "Support"). Leave null if not mentioned.
+2. Normalize build_profile using these exact V5 role mappings:
+   - "reaction dps", "dps reaksi", "hyperbloom" -> "Reaction DPS"
+   - "main dps", "dps", "hypercarry", "on-field" -> "Main DPS"
+   - "support", "supp", "off-field", "sub-dps" -> "Support"
+   - If the user asks for a general/all-around build without a specific role, set "General" or null.
 3. Set category to "weapon" if only asking about weapons/senjata, "artifact" if only asking about artifacts/artefak, else "both".
 4. Set budget to "F2P" if user asks for gratis/free/F2P/pemula/murah, else "any".
-5. Set intent = "out_of_scope" for talent guides, constellations, full team rotations, damage math, or artifact optimizers.
+5. General requests like "Build Nahida" or "Build Raiden" are ALWAYS intent = "build_recommendation" with category = "both". Only set intent = "out_of_scope" for talent guides, constellations, full team rotations, damage math, or artifact optimizers.
 6. Set needs_clarification = true if no character is mentioned or the question is too ambiguous.
 Return JSON only."""
 
@@ -49,7 +53,7 @@ STRICT GROUNDING RULES:
 3. ALWAYS include the `reason` and `condition` (if not null) from `retrieved_chunks`. Never invent a reason or condition when null.
 4. NEVER mix recommendations from another character or another build_profile not in `retrieved_chunks`.
 5. ALWAYS include the exact `source_url` citation from `retrieved_chunks` at the end of your answer.
-6. Write a concise, helpful answer in Indonesian."""
+6. Write a concise, direct Indonesian answer in bullet points without filler or small talk (no yapping)."""
 
 
 class GroqAPIError(RuntimeError):

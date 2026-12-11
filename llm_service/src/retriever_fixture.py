@@ -18,6 +18,21 @@ class BaseRetriever(ABC):
         """Return metadata-filtered, authoritative RetrievedChunks."""
 
 
+def _norm_profile(value: Optional[str]) -> str:
+    if not value:
+        return ""
+    v = value.strip().lower().replace("_", " ").replace("-", " ")
+    if v in ("reaction dps", "dps reaksi"):
+        return "reaction dps"
+    if v in ("main dps", "hypercarry", "on field", "dps"):
+        return "main dps"
+    if v in ("support", "supp", "off field", "sub dps"):
+        return "support"
+    if v == "general":
+        return "general"
+    return v
+
+
 class FixtureRetriever(BaseRetriever):
     """Metadata-first retriever over local JSON fixture chunks for parallel Anggota 1 development."""
 
@@ -34,16 +49,17 @@ class FixtureRetriever(BaseRetriever):
         if not candidates:
             return []
 
-        # Filter build_profile if explicitly specified
+        # Filter build_profile if explicitly specified (except "general" which matches all profiles)
         if query.build_profile:
-            target_prof = query.build_profile.strip().lower()
-            prof_matches = [
-                c for c in candidates if (c.build_profile or "").strip().lower() == target_prof
-            ]
-            if prof_matches:
-                candidates = prof_matches
-            else:
-                return []
+            target_prof = _norm_profile(query.build_profile)
+            if target_prof and target_prof != "general":
+                prof_matches = [
+                    c for c in candidates if _norm_profile(c.build_profile) == target_prof
+                ]
+                if prof_matches:
+                    candidates = prof_matches
+                else:
+                    return []
 
         # Filter category (artifact / weapon)
         if query.category in ("artifact", "weapon"):
