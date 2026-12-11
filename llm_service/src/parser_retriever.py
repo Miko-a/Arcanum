@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -300,10 +301,30 @@ class OnDemandParserRetriever(BaseRetriever):
 
             if self.verbose:
                 print(f"[Parser] Mengambil data '{character}' dari Prydwen...")
-            canonical, parsed_data, mode = acq.acquire_character(character, self._catalog)
-            if self.verbose:
-                print(f"[Parser] Berhasil memuat '{canonical}' (mode: {mode}).")
-            return parser_output_to_chunks(parsed_data)
+            try:
+                canonical, parsed_data, mode = acq.acquire_character(character, self._catalog)
+                if self.verbose:
+                    print(f"[Parser] Berhasil memuat '{canonical}' (mode: {mode}).")
+                return parser_output_to_chunks(parsed_data)
+            except Exception as acq_exc:
+                # Fallback: character may exist on Prydwen before GenshinDB API updates (e.g. Mitya)
+                index_data = acq.load_json(acq.PRYDWEN_INDEX_PATH) or {}
+                page_record = acq.resolve_prydwen_page(character, index_data)
+                if not page_record:
+                    raise acq_exc
+                if self.verbose:
+                    print(
+                        f"[Parser] '{character}' belum di GenshinDB, tetapi ditemukan di Prydwen "
+                        f"({page_record['url']}). Mem-parse langsung..."
+                    )
+                clean_name = re.sub(r"\s+new$", "", str(page_record["name"]), flags=re.IGNORECASE).strip()
+                html, _ = acq.request_prydwen(page_record["url"])
+                parsed_data = acq.extract_build(
+                    html, clean_name, page_record["url"], self._catalog, False
+                )
+                if self.verbose:
+                    print(f"[Parser] Berhasil memuat '{clean_name}' (mode: prydwen_direct).")
+                return parser_output_to_chunks(parsed_data)
         except Exception as exc:
             if self.verbose:
                 print(f"[Parser] Data '{character}' tidak ditemukan / gagal diparse: {exc}")

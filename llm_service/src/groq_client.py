@@ -40,7 +40,7 @@ Rules:
    - If the user asks for a general/all-around build without a specific role, set "General" or null.
 3. Set category to "weapon" if only asking about weapons/senjata, "artifact" if only asking about artifacts/artefak, else "both".
 4. Set budget to "F2P" if user asks for gratis/free/F2P/pemula/murah, else "any".
-5. General requests like "Build Nahida" or "Build Raiden" are ALWAYS intent = "build_recommendation" with category = "both". Only set intent = "out_of_scope" for talent guides, constellations, full team rotations, damage math, or artifact optimizers.
+5. General requests like "Build Nahida", "artifak mitya", or "Build Raiden" are ALWAYS intent = "build_recommendation". NEVER mark a query as "out_of_scope" just because you do not recognize a character name (new or unfamiliar Genshin characters MUST still be extracted as `character` with intent = "build_recommendation"; the downstream retriever validates existence). Only set intent = "out_of_scope" for talent guides, constellations, full team rotations, damage math, or artifact optimizers.
 6. Set needs_clarification = true if no character is mentioned or the question is too ambiguous.
 Return JSON only."""
 

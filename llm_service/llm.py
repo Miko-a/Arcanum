@@ -21,16 +21,24 @@ from src.retriever_fixture import FixtureRetriever
 def main() -> None:
     parser = argparse.ArgumentParser(description="Arcanum RAG Interactive Chat")
     parser.add_argument(
+        "api_key",
+        nargs="?",
+        default=None,
+        help="Opsional: Groq API key (jika tidak diisi, membaca env var GROQ_API_KEY).",
+    )
+    parser.add_argument(
         "--fixture-only",
         action="store_true",
         help="Gunakan fixture lokal saja tanpa memanggil parser Prydwen.",
     )
     args = parser.parse_args()
 
-    if not os.environ.get("GROQ_API_KEY"):
+    api_key = args.api_key or os.environ.get("GROQ_API_KEY")
+    if not api_key:
         print(
-            "Error: GROQ_API_KEY belum diset.\n"
-            "Di fish shell jalankan: set -x GROQ_API_KEY \"gsk_api_key_anda\"",
+            "Error: GROQ_API_KEY belum diberikan.\n"
+            "Jalankan: python3 llm.py <GROQ_API_KEY>\n"
+            "Atau di fish shell: set -x GROQ_API_KEY \"gsk_api_key_anda\" && python3 llm.py",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -44,7 +52,7 @@ def main() -> None:
         retriever = OnDemandParserRetriever(fixture_path=fixture_path, verbose=True)
         mode_label = "Fixture + On-Demand Prydwen Parser"
 
-    client = GroqLLMClient()
+    client = GroqLLMClient(api_key=api_key)
     service = ArcanumRAGService(client, retriever, top_k=3)
 
     print("=" * 60)
