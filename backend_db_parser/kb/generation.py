@@ -4,9 +4,11 @@
                            and the retrieved chunks with their rule notes.
   check_grounding(...)     After generation: every weapon, artifact set,
                            character and link in the answer must come from
-                           the context.
+                           the context; rank order and stated conditions are
+                           enforced strictly by default (configurable).
   fallback_answer(result)  An answer built from the chunks without the LLM,
-                           used when Groq fails or the answer is not grounded.
+                           ordered strictly by Prydwen rank, used when Groq
+                           fails or the answer is not grounded.
   AnswerGenerator          Groq call + grounding check + fallback.
   RAGPipeline              question -> query parser -> retrieval -> answer.
 
@@ -19,6 +21,7 @@ from __future__ import annotations
 
 import re
 import time
+from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable, Optional
 
@@ -41,7 +44,7 @@ INTENT_HINTS = {
     ),
     "compare_profiles": "Pengguna membandingkan role/profil build. Bandingkan profil yang ada di konteks.",
 }
-# Words that show a chunk's condition is stated in the answer (see check_grounding warnings).
+# Words that show a chunk's condition is stated in the answer (see check_grounding).
 CONDITION_KEYWORDS = {
     "lunar": ("lunar",),
     "hyperbloom": ("hyperbloom",),
@@ -67,7 +70,7 @@ Aturan:
 4. Fokus pada yang ditanyakan. Kalau topiknya senjata, bahas senjata; jangan menjabarkan seluruh build.
 5. Kalau konteks tidak menjawab pertanyaan, katakan bahwa guide tidak membahasnya. Jangan menebak.
 6. Jangan menulis URL atau daftar sumber; sumber ditampilkan terpisah oleh aplikasi.
-7. Jawab dalam Bahasa Indonesia yang ringkas, sebagai teks biasa: tanpa Markdown (tanpa **, #, atau tabel). Daftar boleh memakai "- " di awal baris. Nama item tetap dalam bahasa Inggris seperti di konteks."""
+7. Jawab dalam Bahasa Indonesia yang ringkas, langsung ke inti tanpa basa-basi, sebagai teks biasa: tanpa Markdown (tanpa **, #, atau tabel). Daftar boleh memakai "- " di awal baris. Nama item tetap dalam bahasa Inggris seperti di konteks."""
 
 
 # ---------------------------------------------------------------------------
@@ -90,11 +93,21 @@ class GroundingReport:
     unknown_items: list[str] = field(default_factory=list)
     unknown_characters: list[str] = field(default_factory=list)
     unknown_urls: list[str] = field(default_factory=list)
+    rank_violations: list[str] = field(default_factory=list)
+    missing_conditions: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    strict_rank: bool = True
+    strict_conditions: bool = True
 
     @property
     def passed(self) -> bool:
-        return not (self.unknown_items or self.unknown_characters or self.unknown_urls)
+        if self.unknown_items or self.unknown_characters or self.unknown_urls:
+            return False
+        if self.strict_rank and self.rank_violations:
+            return False
+        if self.strict_conditions and self.missing_conditions:
+            return False
+        return True
 
     @property
     def issues(self) -> list[str]:
@@ -105,6 +118,10 @@ class GroundingReport:
             issues.append(f"karakter di luar konteks: {', '.join(self.unknown_characters)}")
         if self.unknown_urls:
             issues.append(f"URL di luar sumber: {', '.join(self.unknown_urls)}")
+        if self.strict_rank and self.rank_violations:
+            issues.append(f"urutan ranking Prydwen tidak terjaga: {'; '.join(self.rank_violations)}")
+        if self.strict_conditions and self.missing_conditions:
+            issues.append(f"syarat penggunaan tidak disampaikan: {'; '.join(self.missing_conditions)}")
         return issues
 
     def to_dict(self) -> dict[str, Any]:
@@ -113,6 +130,8 @@ class GroundingReport:
             "unknown_items": self.unknown_items,
             "unknown_characters": self.unknown_characters,
             "unknown_urls": self.unknown_urls,
+            "rank_violations": self.rank_violations,
+            "missing_conditions": self.missing_conditions,
             "warnings": self.warnings,
         }
 
@@ -263,15 +282,22 @@ def check_grounding(
     result: RetrievalResult,
     item_names: Iterable[str] = (),
     character_names: Iterable[str] = (),
+    *,
+    strict_rank: bool = True,
+    strict_conditions: bool = True,
 ) -> GroundingReport:
-    """Names and links in ``answer`` that the context does not contain.
+    """Verify names, links, Prydwen rank order, and conditions against the retrieved context.
 
     An item counts as grounded when it is in a chunk's metadata or written in
     a chunk's text or notes. Items are searched longest name first, and names
     already found are masked, so "Deathmatch" inside a longer name is not
-    counted twice. Rank order and stated conditions only produce warnings.
+    counted twice.
+
+    By default ``strict_rank`` and ``strict_conditions`` are enabled so that
+    Prydwen rank inversions (weapons and artifacts) or omitted artifact
+    conditions fail grounding and trigger deterministic fallback.
     """
-    report = GroundingReport()
+    report = GroundingReport(strict_rank=strict_rank, strict_conditions=strict_conditions)
     context = "\n".join(
         [scored.chunk.content for scored in result.chunks]
         + [note for scored in result.chunks for note in scored.notes]
@@ -301,7 +327,19 @@ def check_grounding(
         if url not in allowed_urls:
             report.unknown_urls.append(url)
 
-    report.warnings = _rank_warnings(answer, result) + _condition_warnings(answer, result)
+    rank_issues = _rank_warnings(answer, result) + _artifact_rank_warnings(answer, result)
+    condition_issues = _condition_warnings(answer, result)
+
+    if strict_rank:
+        report.rank_violations = rank_issues
+    else:
+        report.warnings.extend(rank_issues)
+
+    if strict_conditions:
+        report.missing_conditions = condition_issues
+    else:
+        report.warnings.extend(condition_issues)
+
     report.unknown_items.sort()
     report.unknown_characters.sort()
     return report
@@ -329,6 +367,38 @@ def _rank_warnings(answer: str, result: RetrievalResult) -> list[str]:
     return warnings
 
 
+def _artifact_rank_warnings(answer: str, result: RetrievalResult) -> list[str]:
+    """Check Prydwen artifact priority order within each build_profile (unless a chunk was C1-promoted)."""
+    by_profile: dict[str, list[ScoredChunk]] = defaultdict(list)
+    for scored in result.chunks:
+        if scored.chunk.chunk_type == "artifact_recommendation":
+            profile = scored.chunk.build_profile or "general"
+            by_profile[profile].append(scored)
+
+    warnings = []
+    for profile, group in by_profile.items():
+        if len(group) < 2 or any(s.promoted for s in group):
+            continue
+        best: dict[str, int] = {}
+        for scored in group:
+            rank = scored.chunk.metadata.get("rank")
+            if rank is None or not scored.chunk.item_names:
+                continue
+            name = scored.chunk.item_names[0]
+            best[name] = min(int(rank), best.get(name, int(rank)))
+        mentioned = sorted(
+            (position, rank, name.strip('"'))
+            for name, rank in best.items()
+            if (position := _first_position(answer, name)) is not None
+        )
+        for (_, rank_a, name_a), (_, rank_b, name_b) in zip(mentioned, mentioned[1:]):
+            if rank_a > rank_b:
+                warnings.append(
+                    f"Urutan Artifact ({profile_label(profile)}): {name_a} (#{rank_a}) disebut sebelum {name_b} (#{rank_b})."
+                )
+    return warnings
+
+
 def _condition_warnings(answer: str, result: RetrievalResult) -> list[str]:
     lower = answer.casefold()
     warnings = []
@@ -350,11 +420,41 @@ def _condition_warnings(answer: str, result: RetrievalResult) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
+def _order_chunks_by_prydwen_rank(chunks: list[ScoredChunk]) -> list[ScoredChunk]:
+    """Keep chunk-type/profile grouping while sorting artifacts strictly by Prydwen rank."""
+    artifact_groups: dict[str, list[ScoredChunk]] = defaultdict(list)
+    for scored in chunks:
+        if scored.chunk.chunk_type == "artifact_recommendation":
+            key = scored.chunk.build_profile or "general"
+            artifact_groups[key].append(scored)
+
+    for key, group in artifact_groups.items():
+        group.sort(
+            key=lambda s: (
+                0 if s.promoted else 1,
+                int(s.chunk.metadata["rank"]) if s.chunk.metadata.get("rank") is not None else 999,
+                s.chunk.chunk_index,
+            )
+        )
+
+    ordered: list[ScoredChunk] = []
+    emitted_profiles: set[str] = set()
+    for scored in chunks:
+        if scored.chunk.chunk_type == "artifact_recommendation":
+            key = scored.chunk.build_profile or "general"
+            if key not in emitted_profiles:
+                ordered.extend(artifact_groups[key])
+                emitted_profiles.add(key)
+        else:
+            ordered.append(scored)
+    return ordered
+
+
 def fallback_answer(result: RetrievalResult) -> str:
-    """The retrieved chunks as a plain list, quoting the guide text."""
+    """The retrieved chunks as a plain list, quoting the guide text in Prydwen rank order."""
     role = f" sebagai {ROLE_LABELS.get(result.role, result.role)}" if result.role else ""
     lines = [f"Ringkasan guide Prydwen untuk {result.character}{role} (teks asli guide):"]
-    for scored in result.chunks:
+    for scored in _order_chunks_by_prydwen_rank(result.chunks):
         chunk = scored.chunk
         title = f"Set artefak {chunk.label}" if chunk.chunk_type == "artifact_recommendation" else chunk.section_title
         lines.append("")
@@ -386,12 +486,16 @@ class AnswerGenerator:
         character_names: Iterable[str] = (),
         temperature: float = 0.2,
         max_tokens: int = 2048,
+        strict_rank: bool = True,
+        strict_conditions: bool = True,
     ) -> None:
         self.client = client or GroqClient(timeout=60)
         self.item_names = list(item_names)
         self.character_names = list(character_names)
         self.temperature = temperature
         self.max_tokens = max_tokens
+        self.strict_rank = strict_rank
+        self.strict_conditions = strict_conditions
 
     def generate(self, result: RetrievalResult) -> Answer:
         if result.status != "ok":
@@ -408,7 +512,14 @@ class AnswerGenerator:
         except GroqError as exc:
             answer = Answer(fallback_answer(result), sources, result, mode="fallback", fallback_reason=str(exc))
         else:
-            grounding = check_grounding(text, result, self.item_names, self.character_names)
+            grounding = check_grounding(
+                text,
+                result,
+                self.item_names,
+                self.character_names,
+                strict_rank=self.strict_rank,
+                strict_conditions=self.strict_conditions,
+            )
             if grounding.passed:
                 answer = Answer(text, sources, result, mode="llm", grounding=grounding)
             else:

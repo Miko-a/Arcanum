@@ -1,4 +1,4 @@
-"""Augmentation, grounding check and answer generation (no Groq, no database)."""
+"""Augmentation, strict grounding check and answer generation (no Groq, no database)."""
 
 import unittest
 
@@ -75,8 +75,8 @@ class FakeClient:
         return self.reply
 
 
-def generator(client):
-    return AnswerGenerator(client, item_names=ITEM_NAMES, character_names=CHARACTER_NAMES)
+def generator(client, **kwargs):
+    return AnswerGenerator(client, item_names=ITEM_NAMES, character_names=CHARACTER_NAMES, **kwargs)
 
 
 class AugmentationTests(unittest.TestCase):
@@ -116,13 +116,15 @@ class AugmentationTests(unittest.TestCase):
 
 
 class GroundingTests(unittest.TestCase):
-    def check(self, answer):
-        return check_grounding(answer, raiden_result(), ITEM_NAMES, CHARACTER_NAMES)
+    def check(self, answer, **kwargs):
+        return check_grounding(answer, raiden_result(), ITEM_NAMES, CHARACTER_NAMES, **kwargs)
 
     def test_grounded_answer_passes(self):
         report = self.check("Raiden Shogun: Engulfing Lightning (R1), lalu Staff of Homa dan Deathmatch.")
         self.assertTrue(report.passed)
         self.assertEqual(report.warnings, [])
+        self.assertEqual(report.rank_violations, [])
+        self.assertEqual(report.missing_conditions, [])
 
     def test_item_outside_context_fails(self):
         report = self.check("Pakai Engulfing Lightning atau Mistsplitter Reforged.")
@@ -151,12 +153,38 @@ class GroundingTests(unittest.TestCase):
         self.assertTrue(self.check(f"Lihat {URL}.").passed)
         self.assertEqual(self.check("Lihat https://example.com/raiden").unknown_urls, ["https://example.com/raiden"])
 
-    def test_rank_and_condition_warnings(self):
+    def test_strict_rank_and_condition_violations_fail_by_default(self):
         report = self.check("Favonius Lance dulu, lalu Engulfing Lightning. Flower of Paradise Lost juga oke.")
-        self.assertTrue(report.passed)  # warnings do not fail the answer
+        self.assertFalse(report.passed)
+        self.assertEqual(len(report.rank_violations), 1)
+        self.assertEqual(len(report.missing_conditions), 1)
+        self.assertIn("Favonius Lance (#4) disebut sebelum Engulfing Lightning (#1)", report.rank_violations[0])
+        self.assertIn("Syarat untuk Flower of Paradise Lost (Reaction DPS)", report.missing_conditions[0])
+
+    def test_non_strict_rank_and_condition_only_warn(self):
+        report = self.check(
+            "Favonius Lance dulu, lalu Engulfing Lightning. Flower of Paradise Lost juga oke.",
+            strict_rank=False,
+            strict_conditions=False,
+        )
+        self.assertTrue(report.passed)
         self.assertEqual(len(report.warnings), 2)
-        self.assertIn("Favonius Lance (#4) disebut sebelum Engulfing Lightning (#1)", report.warnings[0])
-        self.assertIn("Syarat untuk Flower of Paradise Lost (Reaction DPS)", report.warnings[1])
+
+    def test_artifact_rank_violation_is_detected(self):
+        res = raiden_result()
+        gilded = _chunk(
+            3, "artifact_recommendation", "Artifact - Reaction DPS - Gilded Dreams",
+            "Gilded Dreams - alternative option #2 of 5 for Reaction DPS.",
+            items=[{"name": "Gilded Dreams"}], profile="reaction_dps", rank=2,
+        )
+        res.chunks.append(ScoredChunk(gilded, 0.55, 0.55))
+        report = check_grounding(
+            "Gilded Dreams dulu, baru Flower of Paradise Lost untuk tim Hyperbloom.",
+            res, ITEM_NAMES, CHARACTER_NAMES,
+        )
+        self.assertFalse(report.passed)
+        self.assertEqual(len(report.rank_violations), 1)
+        self.assertIn("Gilded Dreams (#2) disebut sebelum Flower of Paradise Lost (#1)", report.rank_violations[0])
 
     def test_plain_text_removes_markdown(self):
         self.assertEqual(
@@ -191,15 +219,28 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("1. Engulfing Lightning (R1)", answer.answer)
         self.assertIn("Catatan: Flower of Paradise Lost (Reaction DPS): hanya jika tim Hyperbloom.", answer.answer)
 
+    def test_rank_violation_triggers_fallback(self):
+        answer = generator(FakeClient("Favonius Lance lebih bagus dari Engulfing Lightning.")).generate(raiden_result())
+        self.assertEqual(answer.mode, "fallback")
+        self.assertIn("urutan ranking Prydwen tidak terjaga", answer.fallback_reason)
+
     def test_groq_failure_falls_back(self):
         answer = generator(FakeClient(error=GroqError("Groq error 503"))).generate(raiden_result())
         self.assertEqual((answer.mode, answer.fallback_reason), ("fallback", "Groq error 503"))
         self.assertIsNone(answer.grounding)
 
-    def test_fallback_answer_lists_every_chunk(self):
-        text = fallback_answer(raiden_result())
+    def test_fallback_answer_orders_artifacts_by_prydwen_rank(self):
+        res = raiden_result()
+        gilded = _chunk(
+            3, "artifact_recommendation", "Artifact - Reaction DPS - Gilded Dreams",
+            "Gilded Dreams - alternative option #2 of 5 for Reaction DPS.\nGood generalist EM set.",
+            items=[{"name": "Gilded Dreams"}], profile="reaction_dps", rank=2,
+        )
+        # Put rank #2 before rank #1 in retrieval order to verify fallback re-sorts by Prydwen rank.
+        res.chunks = [res.chunks[0], ScoredChunk(gilded, 0.8, 0.8), res.chunks[1]]
+        text = fallback_answer(res)
         self.assertTrue(text.startswith("Ringkasan guide Prydwen untuk Raiden Shogun sebagai Damage Support"))
-        self.assertIn("- Set artefak Flower of Paradise Lost (Reaction DPS):", text)
+        self.assertLess(text.index("Flower of Paradise Lost"), text.index("Gilded Dreams"))
         self.assertNotIn("primary option #1 of 5", text)
 
 

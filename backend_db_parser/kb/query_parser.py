@@ -3,13 +3,13 @@
 Two parsers with the same output:
 - ``parse_query_offline``: keyword matching, no network. Used by tests and
   evaluation, and as the fallback when Groq fails.
-- ``GroqQueryParser``: asks Groq (default ``openai/gpt-oss-120b``) for JSON.
+- ``GroqQueryParser``: asks Groq (default ``qwen/qwen3.8-27b``) for JSON.
   Its answer is cleaned against the same vocabulary. The character name is
   still validated by retrieval rule V3, never trusted as-is.
 
 Settings (backend_db_parser/.env or the shell):
     GROQ_API_KEY   required for GroqQueryParser
-    GROQ_MODEL     default openai/gpt-oss-120b
+    GROQ_MODEL     default qwen/qwen3.8-27b
 """
 
 from __future__ import annotations

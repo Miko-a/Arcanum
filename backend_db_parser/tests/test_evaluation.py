@@ -10,6 +10,7 @@ from kb.evaluation import (
     EvalQuestion,
     check_labels,
     evaluate_answers,
+    evaluate_llm_only_baseline,
     evaluate_retrieval,
     load_questions,
     score_answer,
@@ -21,12 +22,22 @@ from kb.retrieval import Chunk, RetrievalQuery, RetrievalResult, ScoredChunk
 RAIDEN = "Raiden Shogun"
 
 
-def chunk(character, title):
-    return Chunk(hash((character, title)) % 10_000, character, 0, "x", title, None, None, title, {})
+def chunk(character, title, items=()):
+    return Chunk(
+        hash((character, title)) % 10_000,
+        character,
+        0,
+        "weapon_ranking",
+        title,
+        None,
+        None,
+        title,
+        {"items": list(items)},
+    )
 
 
 def result(status="ok", chunks=()):
-    res = RetrievalResult(status=status, query=RetrievalQuery(text="q"))
+    res = RetrievalResult(status=status, query=RetrievalQuery(text="q"), character=RAIDEN if status == "ok" else None)
     res.chunks = [ScoredChunk(chunk(character, title), 0.5, 0.5) for character, title in chunks]
     return res
 
@@ -70,7 +81,16 @@ class FakeRetriever:
         if query.text == "naruto":
             return result("invalid_character") if use_rules else result(chunks=[("Nahida", "Main stats")])
         if use_rules:
-            return result(chunks=[(RAIDEN, "Weapon ranking - Lunar Team"), (RAIDEN, "Weapon overview")])
+            res = RetrievalResult(status="ok", query=query, character=RAIDEN)
+            res.chunks = [
+                ScoredChunk(
+                    chunk(RAIDEN, "Weapon ranking - Lunar Team",
+                          items=[{"name": "Engulfing Lightning", "rank": 1}, {"name": "Deathmatch", "rank": 2}]),
+                    0.8, 0.8,
+                ),
+                ScoredChunk(chunk(RAIDEN, "Weapon overview"), 0.7, 0.7),
+            ]
+            return res
         return result(chunks=[(RAIDEN, "Weapon ranking - Durincole Team"), (RAIDEN, "Weapon ranking - Lunar Team")])
 
 
@@ -99,6 +119,27 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual((summary["status_accuracy"], summary["grounded_rate"]), (1.0, 1.0))
         self.assertEqual((summary["answer_items_found"], summary["answers_with_warnings"]), (0.5, 1))
         self.assertEqual(report["questions"][0]["answer_items_missing"], ["Deathmatch"])
+
+    def test_llm_only_baseline(self):
+        replies = iter([
+            "Gunakan Mistsplitter Reforged dan Engulfing Lightning untuk Raiden.",
+            "Maaf, Naruto bukan karakter Genshin Impact.",
+        ])
+        client = SimpleNamespace(chat=lambda messages, **kwargs: next(replies))
+        report = evaluate_llm_only_baseline(
+            [QUESTION, GATE],
+            FakeRetriever(),
+            lambda text: RetrievalQuery(text=text),
+            client,
+            item_names=["Engulfing Lightning", "Deathmatch", "Mistsplitter Reforged"],
+            character_names=[RAIDEN, "Nahida"],
+            k=6,
+        )
+        summary = report["summary"]
+        self.assertEqual(summary["grounded_rate"], 0.0)
+        self.assertEqual(summary["hallucinated_item_answers"], 1)
+        self.assertEqual(summary["abstention_rate"], 1.0)
+        self.assertEqual(summary["answer_items_found"], 0.5)
 
     def test_item_match_uses_whole_names(self):
         answer = Answer(answer="Deathmatches are fun", sources=[], retrieval=result(), mode="llm", grounding=GroundingReport())

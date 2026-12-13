@@ -1,157 +1,98 @@
-# Arcanum
+# Arcanum — Genshin Impact Character Build Advisor (RAG)
 
-**Arcanum** adalah sistem rekomendasi build karakter Genshin Impact berbasis pengetahuan (**Knowledge-Based System**) yang terintegrasi dengan **Groq LLM (`qwen/qwen3.8-27b`)** sebagai antarmuka bahasa alami untuk Final Project mata kuliah **EF234505 Rekayasa Sistem Berbasis Pengetahuan (ITS)**.
+**Arcanum** adalah sistem rekomendasi build karakter Genshin Impact berbasis **Retrieval-Augmented Generation (RAG)** dengan **rule-guided retrieval** dan **strict grounding validator** untuk Final Project mata kuliah **EF234505 Rekayasa Sistem Berbasis Pengetahuan (RSBP) ITS**.
 
-Pemain cukup bertanya dalam bahasa sehari-hari, misalnya:
-> *"Saya ingin membuat build Raiden Shogun untuk Reaction DPS. Apa yang cocok?"*  
-> *"kaeya bagus build untuk early game apa?"*  
-> *"arlechino bagus build vape apa?"*
-
----
+- **Sumber pengetahuan utama**: [Prydwen.gg](https://www.prydwen.gg/genshin-impact/) (build profile/role, rekomendasi artifact & weapon, ranking, alasan, kondisi penggunaan, dan `source_url`).
+- **Katalog validasi**: GenshinDB API v5.
+- **Database & Vector Index**: PostgreSQL 18 + `pgvector` (HNSW) dengan embedding lokal Ollama `qwen3-embedding:0.6b`.
+- **LLM**: Groq API (`qwen/qwen3.8-27b`) untuk Stage 1 (Query Interpretation) dan Stage 2 (Answer Generation ringkas berbahasa Indonesia).
 
 ## Arsitektur Sistem
 
 ```text
-Input pengguna
+Pertanyaan pengguna (Bahasa Indonesia)
       ↓
-Qwen3.8-27B melalui Groq API (Input Interpretation)
+Stage 1: Query Interpretation (Groq qwen/qwen3.8-27b + keyword guard/fallback)
       ↓
-Interpretasi input menjadi JSON (Pydantic v2)
+Rule-Guided Retrieval (V1–V5 Gates -> F1–F4 Filters -> pgvector -> C1–C4 Conditions)
       ↓
-Validasi parameter (Genshin DB Catalog + Fuzzy Matching)
+Stage 2: Grounded Answer Generation (Groq qwen/qwen3.8-27b)
       ↓
-Knowledge Base (SQLite + Knowledge Graph) + Rule Engine (CF + Frame Inheritance)
+Strict Grounding Validator (whitelist item/karakter/URL, urutan rank Prydwen, syarat kondisi)
       ↓
-Hasil inferensi + reasoning trace (`rule_trace`)
+Jawaban terverifikasi (+ fallback deterministik berurut rank jika gagal grounding/API)
       ↓
-Qwen3.8-27B melalui Groq API (Grounded Response Generation)
-      ↓
-Jawaban bahasa alami (+ verifikasi anti-halusinasi)
+FastAPI (backend_db_parser/api/) ↔ Next.js Frontend (frontend/)
 ```
-
----
 
 ## Struktur Repositori
 
-```text
-Arcanum/
-├── README.md
-├── .gitignore
-├── kbs_genshin_interaktif.py        # Prototipe interaktif awal
-└── kbs_advisor/                     # Implementasi KBS + Groq LLM (Tahap 02)
-    ├── main.py                      # CLI chatbot & single-query runner
-    ├── README.md                    # Dokumentasi teknis detail modul
-    ├── data/
-    │   ├── kbs.db                   # SQLite Knowledge Base (10 karakter + katalog Genshin DB)
-    │   └── knowledge_graph.json     # Knowledge Graph (135 nodes, 236 triples + Frame hierarchy)
-    ├── src/
-    │   ├── schemas.py               # Skema Pydantic v2 (ParsedQuery, InferenceResult, RuleStep)
-    │   ├── kb_builder.py            # Compiler data Prydwen + Genshin DB -> SQLite & KG JSON
-    │   ├── certainty_factor.py      # Perhitungan Certainty Factor (CF) gaya MYCIN
-    │   ├── frames.py                # Frame-based inheritance (BaseBuildFrame -> Archetype -> Character)
-    │   ├── rule_engine.py           # Rule Engine deterministik (R01-R09) + Fuzzy Matching + Multi-Role
-    │   └── llm_groq.py              # Klien Groq REST API (qwen/qwen3.8-27b) + verify_grounding
-    └── tests/
-        └── test_kbs.py              # 24 unit test (unittest)
-```
+- `backend_db_parser/`: Backend utama — skema PostgreSQL + `pgvector`, parser Prydwen, chunking, embedding Ollama, rule-guided retrieval, Groq LLM + strict grounding validator, evaluasi, dan FastAPI server. Lihat [`backend_db_parser/README.md`](backend_db_parser/README.md).
+- `frontend/`: Aplikasi web Next.js (login/register, chat interaktif, riwayat percakapan, panel admin, dan tes E2E Playwright).
+- `docs/API.md`: Kontrak HTTP API antara frontend dan backend.
+- `kbs_advisor/`: Prototipe awal Tahap 02 (rule-based KBS + SQLite/KG, disimpan sebagai arsip).
 
----
+## Quickstart (Linux — `fish` shell)
 
-## Fitur Utama KBS (`kbs_advisor`)
-
-- **Rule-Based Reasoning (`R01`–`R09`) + `rule_trace`**: setiap keputusan rekomendasi dapat ditelusuri langkah demi langkah.
-- **Certainty Factor (CF)**: kombinasi CF gaya MYCIN untuk memberi skor keyakinan pada setiap artifact dan weapon.
-- **Frame-Based Archetype Inheritance**: pewarisan slot dari `BaseBuildFrame` → `MainDPSFrame` / `ReactionDPSFrame` / `SupportFrame` / `GeneralFrame` → `CharacterFrame`.
-- **Fuzzy Matching**: otomatis mengoreksi typo nama karakter/item (mis. `Arlechino` → `Arlecchino`, `Neuvilete` → `Neuvillette`).
-- **Multi-Role Summary**: jika karakter multi-role (seperti Raiden Shogun atau Mavuika) ditanya tanpa menyebut role, sistem merangkum seluruh role yang tersedia.
-- **Pemisahan Status Eksplisit**: membedakan `matched`, `constraint_not_met` (*belum memenuhi syarat*), `data_unavailable` (*karakter valid seperti Kaeya namun data build belum tersedia*), `invalid_character`, dan `out_of_scope`.
-- **Anti-Hallucination Grounding**: `verify_grounding` memeriksa apakah jawaban LLM menyebut item di luar hasil inferensi KBS.
-
----
-
-## Prasyarat
-
-- **Python 3.10+**
-- Dependensi Python: `requests`, `pydantic`
-- **Groq API Key** (hanya diperlukan untuk mode live LLM; mode `--offline` bisa jalan tanpa API key)
-
----
-
-## Cara Menjalankan di Windows (PowerShell)
-
-### 1. Clone Repositori
-```powershell
-git clone -b feat223 https://github.com/Miko-a/Arcanum.git
-cd Arcanum\kbs_advisor
-```
-
-### 2. Install Dependensi
-```powershell
-pip install requests pydantic
-```
-
-### 3. Jalankan 24 Unit Test
-```powershell
-python -m unittest discover -s tests -v
-```
-
-### 4. Mode Offline (Tanpa API Key — Rule Engine Only)
-```powershell
-python main.py --offline --show-trace --query "kaeya bagus build untuk early game apa?"
-python main.py --offline --show-trace --query "arlechino bagus build vape apa?"
-python main.py --offline --show-trace --query "raiden bagus build apa?"
-```
-*(Tambahkan `--no-stats` jika ingin menampilkan **artefak + senjata saja** tanpa Main Stats & Stat Priority.)*
-
-### 5. Mode Live dengan Groq API (`qwen/qwen3.8-27b`)
-Set API key di **PowerShell**:
-```powershell
-$env:GROQ_API_KEY = "gsk_isi_api_key_groq_anda"
-```
-*(Jika memakai **Command Prompt / CMD**, gunakan: `set GROQ_API_KEY=gsk_isi_api_key_groq_anda`)*
-
-Lalu jalankan chatbot:
-```powershell
-# Single query dengan trace lengkap
-python main.py --show-trace --query "raiden bagus build untuk early game apa?"
-
-# Mode chatbot interaktif
-python main.py --show-trace
-```
-
-> **Catatan Windows:** Jika perintah `python` tidak dikenali, ganti `python` dengan `py` (mis. `py main.py --show-trace`).
-
----
-
-## Cara Menjalankan di Linux / macOS
-
-### 1. Clone Repositori & Install Dependensi
-```bash
-git clone -b feat223 https://github.com/Miko-a/Arcanum.git
-cd Arcanum/kbs_advisor
-pip install requests pydantic
-```
-
-### 2. Jalankan 24 Unit Test
-```bash
-python3 -m unittest discover -s tests -v
-```
-
-### 3. Mode Offline (Tanpa API Key)
-```bash
-python3 main.py --offline --show-trace --query "raiden bagus build apa?"
-```
-
-### 4. Mode Live dengan Groq API (`qwen/qwen3.8-27b`)
-
-**Fish shell:**
+### 1. Jalankan Database & Setup Backend
 ```fish
-set -x GROQ_API_KEY "gsk_isi_api_key_groq_anda"
-python3 main.py --show-trace
+cd backend_db_parser
+python3 -m venv .venv
+source .venv/bin/activate.fish
+pip install -r requirements.txt
+cp .env.example .env
+# Isi DB_PASSWORD dan GROQ_API_KEY di backend_db_parser/.env (JANGAN commit .env)
+
+docker compose up -d
+python3 -m scripts.init_database --with-pgvector
+python3 -m scripts.load_json
+python3 -m scripts.migrate_database
+python3 -m scripts.load_fixtures
+python3 -m prydwen.acquire --sync-tier-list
+python3 -m scripts.build_chunks
+ollama pull qwen3-embedding:0.6b
+python3 -m scripts.embed_chunks
 ```
 
-**Bash / Zsh:**
-```bash
-export GROQ_API_KEY="gsk_isi_api_key_groq_anda"
-python3 main.py --show-trace
+### 2. Jalankan Unit Test, CLI, API & Evaluasi
+```fish
+# Unit test (offline, tanpa DB/Groq)
+python3 -m pytest -q
+
+# Uji tanya-jawab langsung lewat CLI
+python3 -m scripts.ask "raiden reaction dps lunar senjata apa"
+
+# Evaluasi retrieval, RAG + Grounding Validator, dan baseline LLM-only
+python3 -m scripts.evaluate --answers --baseline-llm --delay 20
+
+# Jalankan server API (http://localhost:8000)
+python3 -m scripts.serve_api
+```
+
+### 3. Jalankan Frontend
+```fish
+cd frontend
+npm install
+npm run dev
+```
+
+## Quickstart (Windows — PowerShell)
+
+```powershell
+cd backend_db_parser
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+docker compose up -d
+python -m scripts.init_database --with-pgvector
+python -m scripts.load_json
+python -m scripts.migrate_database
+python -m scripts.load_fixtures
+python -m prydwen.acquire --sync-tier-list
+python -m scripts.build_chunks
+ollama pull qwen3-embedding:0.6b
+python -m scripts.embed_chunks
+python -m pytest -q
+python -m scripts.serve_api
 ```
