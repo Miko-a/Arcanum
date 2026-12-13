@@ -1,26 +1,38 @@
-<<<<<<< HEAD
-__pycache__/
-*.py[cod]
-.env
-.venv/
-venv/
-.pytest_cache/
-=======
-﻿# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-.pytest_cache/
-
-# Environment and secrets
+# Environment variables and local credentials
 .env
 .env.*
 !.env.example
 
-# Database backups
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node.js and Next.js
+node_modules/
+.next/
+/frontend/out/
+/frontend/next-env.d.ts
+*.tsbuildinfo
+
+# Playwright and coverage reports
+/frontend/test-results/
+/frontend/playwright-report/
+/frontend/playwright/.cache/
+/frontend/coverage/
+
+# Logs and database backups
+*.log
 *.dump
 *.backup
 *.bak
+*.sql.gz
 
->>>>>>> bbd668a278b3bdb96fc085f38b183dd0c6ad898c
+# OS files
+.DS_Store
+Thumbs.db

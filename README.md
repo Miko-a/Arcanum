@@ -1,157 +1,181 @@
 # Arcanum
 
-**Arcanum** adalah sistem rekomendasi build karakter Genshin Impact berbasis pengetahuan (**Knowledge-Based System**) yang terintegrasi dengan **Groq LLM (`qwen/qwen3.8-27b`)** sebagai antarmuka bahasa alami untuk Final Project mata kuliah **EF234505 Rekayasa Sistem Berbasis Pengetahuan (ITS)**.
+**Arcanum** adalah aplikasi web rekomendasi build karakter Genshin Impact untuk Final Project mata kuliah **EF234505 Rekayasa Sistem Berbasis Pengetahuan (ITS)**.
 
-Pemain cukup bertanya dalam bahasa sehari-hari, misalnya:
-> *"Saya ingin membuat build Raiden Shogun untuk Reaction DPS. Apa yang cocok?"*  
-> *"kaeya bagus build untuk early game apa?"*  
-> *"arlechino bagus build vape apa?"*
+Pemain dapat bertanya dalam bahasa sehari-hari, misalnya **“Apa senjata dan artefak yang cocok untuk Raiden Shogun sebagai Reaction DPS?”**
 
----
+## Arsitektur sistem
 
-## Arsitektur Sistem
-
-```text
-Input pengguna
-      ↓
-Qwen3.8-27B melalui Groq API (Input Interpretation)
-      ↓
-Interpretasi input menjadi JSON (Pydantic v2)
-      ↓
-Validasi parameter (Genshin DB Catalog + Fuzzy Matching)
-      ↓
-Knowledge Base (SQLite + Knowledge Graph) + Rule Engine (CF + Frame Inheritance)
-      ↓
-Hasil inferensi + reasoning trace (`rule_trace`)
-      ↓
-Qwen3.8-27B melalui Groq API (Grounded Response Generation)
-      ↓
-Jawaban bahasa alami (+ verifikasi anti-halusinasi)
+```mermaid
+flowchart LR
+    A["Pertanyaan pemain di frontend Next.js"]
+    B["API FastAPI menerima pertanyaan"]
+    C["Ollama membuat embedding pertanyaan"]
+    D["RAG mencari potongan panduan Prydwen di PostgreSQL dan pgvector"]
+    E["Groq menyusun jawaban dari hasil pencarian"]
+    F["Frontend menampilkan rekomendasi build dan sumber"]
+    A --> B --> C --> D --> E --> F
 ```
 
----
+GenshinDB menyediakan katalog karakter, senjata, dan artefak. PostgreSQL juga menyimpan akun dan riwayat percakapan.
 
-## Struktur Repositori
+## Struktur repositori
 
 ```text
 Arcanum/
-├── README.md
-├── .gitignore
-├── kbs_genshin_interaktif.py        # Prototipe interaktif awal
-└── kbs_advisor/                     # Implementasi KBS + Groq LLM (Tahap 02)
-    ├── main.py                      # CLI chatbot & single-query runner
-    ├── README.md                    # Dokumentasi teknis detail modul
-    ├── data/
-    │   ├── kbs.db                   # SQLite Knowledge Base (10 karakter + katalog Genshin DB)
-    │   └── knowledge_graph.json     # Knowledge Graph (135 nodes, 236 triples + Frame hierarchy)
-    ├── src/
-    │   ├── schemas.py               # Skema Pydantic v2 (ParsedQuery, InferenceResult, RuleStep)
-    │   ├── kb_builder.py            # Compiler data Prydwen + Genshin DB -> SQLite & KG JSON
-    │   ├── certainty_factor.py      # Perhitungan Certainty Factor (CF) gaya MYCIN
-    │   ├── frames.py                # Frame-based inheritance (BaseBuildFrame -> Archetype -> Character)
-    │   ├── rule_engine.py           # Rule Engine deterministik (R01-R09) + Fuzzy Matching + Multi-Role
-    │   └── llm_groq.py              # Klien Groq REST API (qwen/qwen3.8-27b) + verify_grounding
-    └── tests/
-        └── test_kbs.py              # 24 unit test (unittest)
+├── frontend/
+│   ├── app/               # Halaman login, chat, riwayat, dan admin
+│   ├── components/        # Komponen antarmuka
+│   ├── lib/               # Klien API dan pemeriksaan sesi
+│   └── tests/             # Tes Playwright
+├── backend_db_parser/
+│   ├── api/               # Endpoint FastAPI
+│   ├── kb/                # Akses data, embedding, retrieval, dan jawaban RAG
+│   ├── prydwen/           # Pengambilan dan parsing panduan Prydwen
+│   ├── database/          # Skema PostgreSQL, pgvector, dan migrasi
+│   ├── data/              # Snapshot katalog dan berkas Prydwen
+│   ├── scripts/           # Setup database, impor data, dan peluncur API
+│   └── tests/             # Tes backend
+├── docs/
+│   └── API.md             # Kontrak API
+└── README.md
 ```
 
----
+Lihat [dokumentasi API](docs/API.md) untuk daftar endpoint.
 
-## Fitur Utama KBS (`kbs_advisor`)
+## Fitur
 
-- **Rule-Based Reasoning (`R01`–`R09`) + `rule_trace`**: setiap keputusan rekomendasi dapat ditelusuri langkah demi langkah.
-- **Certainty Factor (CF)**: kombinasi CF gaya MYCIN untuk memberi skor keyakinan pada setiap artifact dan weapon.
-- **Frame-Based Archetype Inheritance**: pewarisan slot dari `BaseBuildFrame` → `MainDPSFrame` / `ReactionDPSFrame` / `SupportFrame` / `GeneralFrame` → `CharacterFrame`.
-- **Fuzzy Matching**: otomatis mengoreksi typo nama karakter/item (mis. `Arlechino` → `Arlecchino`, `Neuvilete` → `Neuvillette`).
-- **Multi-Role Summary**: jika karakter multi-role (seperti Raiden Shogun atau Mavuika) ditanya tanpa menyebut role, sistem merangkum seluruh role yang tersedia.
-- **Pemisahan Status Eksplisit**: membedakan `matched`, `constraint_not_met` (*belum memenuhi syarat*), `data_unavailable` (*karakter valid seperti Kaeya namun data build belum tersedia*), `invalid_character`, dan `out_of_scope`.
-- **Anti-Hallucination Grounding**: `verify_grounding` memeriksa apakah jawaban LLM menyebut item di luar hasil inferensi KBS.
-
----
+- Chat rekomendasi senjata, artefak, dan build karakter berdasarkan panduan Prydwen.
+- Registrasi, login, reset password dengan kode pemulihan, dan riwayat percakapan per akun.
+- Panel admin untuk katalog GenshinDB, panduan Prydwen, dan Rebuild Corpus pada versi yang sudah memuat endpoint admin tersebut.
 
 ## Prasyarat
 
-- **Python 3.10+**
-- Dependensi Python: `requests`, `pydantic`
-- **Groq API Key** (hanya diperlukan untuk mode live LLM; mode `--offline` bisa jalan tanpa API key)
+Panduan berikut memakai versi web di branch `main`. Siapkan **Python 3.11+**, **Node.js 20.9+** beserta npm, dan **Docker dengan Compose** yang sedang berjalan. Compose menyiapkan PostgreSQL 18 dengan pgvector. Untuk chat rekomendasi build, siapkan juga **Ollama** dan **Groq API key**.
 
----
+## Cara menjalankan di Windows (PowerShell)
 
-## Cara Menjalankan di Windows (PowerShell)
+### 1. Siapkan database dan dependensi backend
 
-### 1. Clone Repositori
+Dari folder root `Arcanum`, jalankan:
+
 ```powershell
-git clone -b feat223 https://github.com/Miko-a/Arcanum.git
-cd Arcanum\kbs_advisor
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend_db_parser\requirements.txt
+cd backend_db_parser
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 ```
 
-### 2. Install Dependensi
+Isi `DB_PASSWORD` di `backend_db_parser/.env`. Pertahankan `DB_HOST=127.0.0.1` dan `DB_PORT=5433` untuk database Docker bawaan. Jika volume PostgreSQL sudah ada, gunakan password database saat volume itu pertama kali dibuat.
+
 ```powershell
-pip install requests pydantic
+docker compose up -d
+docker compose ps
 ```
 
-### 3. Jalankan 24 Unit Test
+Tunggu sampai layanan `db` berstatus `healthy`, lalu jalankan dari `backend_db_parser`:
+
 ```powershell
-python -m unittest discover -s tests -v
+..\.venv\Scripts\python.exe -m scripts.init_database --with-pgvector
+..\.venv\Scripts\python.exe -m scripts.load_json
+..\.venv\Scripts\python.exe -m scripts.migrate_database
 ```
 
-### 4. Mode Offline (Tanpa API Key — Rule Engine Only)
-```powershell
-python main.py --offline --show-trace --query "kaeya bagus build untuk early game apa?"
-python main.py --offline --show-trace --query "arlechino bagus build vape apa?"
-python main.py --offline --show-trace --query "raiden bagus build apa?"
-```
-*(Tambahkan `--no-stats` jika ingin menampilkan **artefak + senjata saja** tanpa Main Stats & Stat Priority.)*
+### 2. Siapkan corpus untuk chat rekomendasi build
 
-### 5. Mode Live dengan Groq API (`qwen/qwen3.8-27b`)
-Set API key di **PowerShell**:
-```powershell
-$env:GROQ_API_KEY = "gsk_isi_api_key_groq_anda"
-```
-*(Jika memakai **Command Prompt / CMD**, gunakan: `set GROQ_API_KEY=gsk_isi_api_key_groq_anda`)*
+Jalankan Ollama dan isi `GROQ_API_KEY` di `backend_db_parser/.env`. Dari `backend_db_parser`, jalankan:
 
-Lalu jalankan chatbot:
 ```powershell
-# Single query dengan trace lengkap
-python main.py --show-trace --query "raiden bagus build untuk early game apa?"
-
-# Mode chatbot interaktif
-python main.py --show-trace
+ollama pull qwen3-embedding:0.6b
+..\.venv\Scripts\python.exe -m scripts.load_fixtures
+..\.venv\Scripts\python.exe -m prydwen.acquire --sync-tier-list
+..\.venv\Scripts\python.exe -m scripts.build_chunks
+..\.venv\Scripts\python.exe -m scripts.embed_chunks
 ```
 
-> **Catatan Windows:** Jika perintah `python` tidak dikenali, ganti `python` dengan `py` (mis. `py main.py --show-trace`).
+Fixture menyediakan panduan awal untuk 10 karakter, termasuk Raiden Shogun. Sinkronisasi tier list membutuhkan akses ke Prydwen. Langkah ini bisa dilewati untuk mencoba registrasi dan login.
 
----
+### 3. Jalankan API dan frontend
 
-## Cara Menjalankan di Linux / macOS
+Dari terminal backend, jalankan:
 
-### 1. Clone Repositori & Install Dependensi
+```powershell
+..\.venv\Scripts\python.exe -m scripts.serve_api
+```
+
+Biarkan terminal tersebut terbuka. Dokumentasi interaktif API tersedia di [localhost:8000/docs](http://localhost:8000/docs).
+
+Buka terminal PowerShell kedua di folder root `Arcanum`, lalu jalankan:
+
+```powershell
+cd frontend
+npm.cmd ci
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+npm.cmd run dev -- --port 3000
+```
+
+Buka [localhost:3000/login](http://localhost:3000/login) dan pilih **Daftar** untuk membuat akun biasa. Untuk membuat akun admin, jalankan `..\.venv\Scripts\python.exe -m scripts.create_user admin --admin` dari `backend_db_parser`. Masukkan password akun minimal 12 karakter dan simpan kode pemulihan yang ditampilkan. Login lewat halaman yang sama.
+
+## Cara menjalankan di macOS/Linux (Bash atau Zsh)
+
+### 1. Siapkan database dan dependensi backend
+
+Dari folder root `Arcanum`, jalankan:
+
 ```bash
-git clone -b feat223 https://github.com/Miko-a/Arcanum.git
-cd Arcanum/kbs_advisor
-pip install requests pydantic
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r backend_db_parser/requirements.txt
+cd backend_db_parser
+if [ ! -f .env ]; then cp .env.example .env; fi
 ```
 
-### 2. Jalankan 24 Unit Test
+Buka `backend_db_parser/.env` di editor dan isi `DB_PASSWORD`. Compose bawaan memakai `DB_HOST=127.0.0.1` dan `DB_PORT=5433`. Jika volume PostgreSQL sudah ada, gunakan password awal volume itu.
+
 ```bash
-python3 -m unittest discover -s tests -v
+docker compose up -d
+docker compose ps
 ```
 
-### 3. Mode Offline (Tanpa API Key)
+Setelah layanan `db` berstatus `healthy`, jalankan dari `backend_db_parser`:
+
 ```bash
-python3 main.py --offline --show-trace --query "raiden bagus build apa?"
+../.venv/bin/python -m scripts.init_database --with-pgvector
+../.venv/bin/python -m scripts.load_json
+../.venv/bin/python -m scripts.migrate_database
 ```
 
-### 4. Mode Live dengan Groq API (`qwen/qwen3.8-27b`)
+### 2. Siapkan corpus untuk chat rekomendasi build
 
-**Fish shell:**
-```fish
-set -x GROQ_API_KEY "gsk_isi_api_key_groq_anda"
-python3 main.py --show-trace
-```
+Jalankan Ollama dan isi `GROQ_API_KEY` di `backend_db_parser/.env`. Langkah ini bisa dilewati untuk mencoba registrasi dan login.
 
-**Bash / Zsh:**
 ```bash
-export GROQ_API_KEY="gsk_isi_api_key_groq_anda"
-python3 main.py --show-trace
+ollama pull qwen3-embedding:0.6b
+../.venv/bin/python -m scripts.load_fixtures
+../.venv/bin/python -m prydwen.acquire --sync-tier-list
+../.venv/bin/python -m scripts.build_chunks
+../.venv/bin/python -m scripts.embed_chunks
 ```
+
+### 3. Jalankan API dan frontend
+
+Dari `backend_db_parser`, jalankan API dan biarkan terminalnya terbuka:
+
+```bash
+../.venv/bin/python -m scripts.serve_api
+```
+
+Buka terminal kedua dari folder root `Arcanum`:
+
+```bash
+cd frontend
+npm ci
+if [ ! -f .env.local ]; then cp .env.example .env.local; fi
+npm run dev -- --port 3000
+```
+
+Buka [localhost:3000/login](http://localhost:3000/login) untuk daftar atau masuk. Untuk membuat akun admin, jalankan `../.venv/bin/python -m scripts.create_user admin --admin` dari `backend_db_parser`. Gunakan password minimal 12 karakter dan simpan kode pemulihannya. Dokumentasi interaktif API tersedia di [localhost:8000/docs](http://localhost:8000/docs).
+
+## Menjalankan ulang proyek
+
+Nyalakan PostgreSQL dengan `docker compose up -d` dari `backend_db_parser`, lalu jalankan kembali API dan frontend. Nyalakan Ollama jika ingin menggunakan chat. Data tersimpan di volume PostgreSQL. Jalankan impor awal dan embedding saat menyiapkan database baru atau memperbarui corpus. Detail pipeline tersedia di [README backend](backend_db_parser/README.md).

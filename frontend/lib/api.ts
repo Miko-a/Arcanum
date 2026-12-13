@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(public status: number, message: string) { super(message); }
+  constructor(public status: number, message: string, public detail?: string) { super(message); }
 }
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -13,7 +13,9 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     });
   } catch { throw new ApiError(0, 'Server tidak dapat dihubungi. Coba lagi.'); }
   if (!response.ok) {
-    throw new ApiError(response.status, response.status === 401 ? 'Username atau password salah, atau sesi sudah berakhir.' : response.status === 429 ? 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' : 'Permintaan gagal. Silakan coba lagi.');
+    const body = await response.json().catch(() => null);
+    const detail = typeof body?.detail === 'string' ? body.detail : undefined;
+    throw new ApiError(response.status, response.status === 401 ? 'Username atau password salah, atau sesi sudah berakhir.' : response.status === 429 ? 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' : 'Permintaan gagal. Silakan coba lagi.', detail);
   }
   return response.status === 204 ? undefined as T : response.json();
 }
