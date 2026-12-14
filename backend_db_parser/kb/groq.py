@@ -2,7 +2,7 @@
 
 Settings (backend_db_parser/.env or the shell):
     GROQ_API_KEY   required
-    GROQ_MODEL     default openai/gpt-oss-120b
+    GROQ_MODEL     default qwen/qwen3.8-27b
 """
 
 from __future__ import annotations
@@ -18,8 +18,10 @@ from dotenv import load_dotenv
 from kb.paths import ROOT
 
 GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
-MAX_RETRY_WAIT_SECONDS = 10
+DEFAULT_GROQ_MODEL = "qwen/qwen3.8-27b"
+MAX_RETRY_WAIT_SECONDS = 10.0
+DEFAULT_MAX_RETRIES = 3
+DEFAULT_BACKOFF_BASE = 1.0
 
 
 class GroqError(RuntimeError):
@@ -27,11 +29,21 @@ class GroqError(RuntimeError):
 
 
 class GroqClient:
-    def __init__(self, *, api_key: Optional[str] = None, model: Optional[str] = None, timeout: int = 30) -> None:
+    def __init__(
+        self,
+        *,
+        api_key: Optional[str] = None,
+        model: Optional[str] = None,
+        timeout: int = 30,
+        max_retries: int = DEFAULT_MAX_RETRIES,
+        backoff_base: float = DEFAULT_BACKOFF_BASE,
+    ) -> None:
         load_dotenv(ROOT / ".env", override=False)
         self.api_key = api_key or os.getenv("GROQ_API_KEY")
         self.model = model or os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL
         self.timeout = timeout
+        self.max_retries = max(0, max_retries)
+        self.backoff_base = max(0.0, backoff_base)
 
     def chat(
         self,
@@ -51,13 +63,21 @@ class GroqClient:
             payload["max_tokens"] = max_tokens
         if "gpt-oss" in self.model:
             payload["reasoning_effort"] = "low"
+
         response = self._post(payload)
-        if response.status_code == 429:
-            # Free tier: tokens per minute. Wait once if Groq asks for a short pause.
+        attempt = 0
+        while response.status_code == 429 and attempt < self.max_retries:
             wait = _retry_after(response)
-            if wait is not None and wait <= MAX_RETRY_WAIT_SECONDS:
-                time.sleep(wait)
-                response = self._post(payload)
+            if wait is not None:
+                if wait > MAX_RETRY_WAIT_SECONDS:
+                    break
+                delay = wait
+            else:
+                delay = min(self.backoff_base * (2**attempt), MAX_RETRY_WAIT_SECONDS)
+            time.sleep(delay)
+            attempt += 1
+            response = self._post(payload)
+
         if response.status_code == 429:
             raise GroqError("Groq error 429: batas rate limit tercapai, coba lagi sebentar lagi.")
         if response.status_code >= 400:

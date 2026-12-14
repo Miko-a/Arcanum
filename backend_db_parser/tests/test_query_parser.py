@@ -150,9 +150,9 @@ class GroqParserTests(unittest.TestCase):
             query = self.parser().parse("nahida kalau teman pakai deepwood")
         self.assertEqual((query.character, query.topic, query.parser), ("Nahida", "artifact", "groq"))
         body = post.call_args.kwargs["json"]
-        self.assertEqual(body["model"], "openai/gpt-oss-120b")
+        self.assertEqual(body["model"], "qwen/qwen3.8-27b")
         self.assertEqual(body["response_format"], {"type": "json_object"})
-        self.assertEqual(body["reasoning_effort"], "low")
+        self.assertNotIn("reasoning_effort", body)
 
     def test_dropped_character_is_taken_from_keyword_parser(self):
         answer = json.dumps({"character": None, "role": "pure_support"})

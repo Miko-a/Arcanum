@@ -16,6 +16,8 @@ Run from the frontend folder (as Playwright does):
 
 from __future__ import annotations
 
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -51,7 +53,18 @@ def build_app():
     for username, role in ACCOUNTS:
         store.create_user(username, password_hash, token_hash(new_token()), role)
     settings = Settings(cors_origins=["http://localhost:3100", "http://127.0.0.1:3100"], chat_timeout=10)
-    return create_app(store, FixtureChat(), settings)
+    schema = os.getenv("ARCANUM_E2E_CATALOG_SCHEMA", "")
+    if schema:
+        if not re.fullmatch(r"test_catalog_[0-9a-f]{32}", schema):
+            raise ValueError("Expected an isolated catalog test schema.")
+        os.environ["PGOPTIONS"] = f"-c search_path={schema}"
+        from kb.db import get_connection
+
+        with get_connection() as conn:
+            current = conn.execute("SELECT current_schema() AS name").fetchone()
+            if current["name"] != schema:
+                raise ValueError("The isolated catalog test schema does not exist.")
+    return create_app(store, FixtureChat(), settings, enable_catalog=bool(schema))
 
 
 if __name__ == "__main__":

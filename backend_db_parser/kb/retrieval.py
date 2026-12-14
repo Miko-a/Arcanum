@@ -533,6 +533,7 @@ class PostgresChunkStore:
                 f"""SELECT {_CHUNK_COLUMNS}
                     FROM document_chunks c
                     JOIN parser_runs r ON r.parser_run_id = c.parser_run_id AND r.is_current
+                    JOIN prydwen_documents d ON d.document_id = r.document_id AND d.include_in_corpus
                     JOIN characters ch ON ch.character_id = c.character_id
                     WHERE ch.name = %s
                       AND EXISTS (SELECT 1 FROM chunk_embeddings e
@@ -577,6 +578,7 @@ class PostgresChunkStore:
                 f"""SELECT {_CHUNK_COLUMNS}, 1 - (e.embedding <=> %s::vector) AS similarity
                     FROM document_chunks c
                     JOIN parser_runs r ON r.parser_run_id = c.parser_run_id AND r.is_current
+                    JOIN prydwen_documents d ON d.document_id = r.document_id AND d.include_in_corpus
                     JOIN characters ch ON ch.character_id = c.character_id
                     JOIN chunk_embeddings e ON e.chunk_id = c.chunk_id AND e.embedding_model = %s
                     ORDER BY e.embedding <=> %s::vector

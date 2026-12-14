@@ -2,8 +2,7 @@
 
 Run:  python -m scripts.serve_api           (http://localhost:8000, docs at /docs)
 
-Implemented: /auth/*, /conversations, /chat and /admin/me.
-Not yet: the admin catalog (/admin/{resource}).
+Implemented: /auth/*, /conversations, /chat, the admin dashboard, Prydwen guides and the reference catalog.
 """
 
 from __future__ import annotations
@@ -15,15 +14,20 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Optional
 
+import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Path, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator
 
+from api.catalog import catalog_router
 from api.chat import ChatFailed, ChatService, ChatTimeout, ChatUnavailable
+from api.corpus import CorpusAdmin
+from api.knowledge import KnowledgeAdmin, knowledge_router
 from api.security import AttemptLimiter, hash_password, new_token, same_hash, token_hash, verify_password_or_dummy
 from api.store import DEFAULT_TITLE, AppStore, StoreUnavailable, User, UsernameTaken
+from kb.db import DatabaseConfigurationError
 
 COOKIE_NAME = "arcanum_session"
 CSRF_HEADER = "X-Arcanum-Request"
@@ -110,10 +114,16 @@ def create_app(
     settings: Optional[Settings] = None,
     *,
     limiter: Optional[AttemptLimiter] = None,
+    corpus: Optional[CorpusAdmin] = None,
+    knowledge: Optional[KnowledgeAdmin] = None,
+    enable_catalog: bool = False,
 ) -> FastAPI:
     settings = settings or Settings()
     limiter = limiter or AttemptLimiter()
-    app = FastAPI(title="Arcanum API", version="1.0", description="Backend for the Genshin Build Advisor frontend.")
+    app = FastAPI(
+        title="Arcanum API", version="1.0", description="Backend for the Genshin Build Advisor frontend.",
+        lifespan=corpus.lifespan if corpus is not None else None,
+    )
 
     @app.middleware("http")
     async def require_csrf_header(request: Request, call_next):
@@ -157,6 +167,10 @@ def create_app(
         if user.role != "admin":
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Khusus admin.")
         return user
+
+    app.include_router(knowledge_router(knowledge, current_admin))
+    if enable_catalog:
+        app.include_router(catalog_router(current_admin))
 
     def attempt_key(kind: str, request: Request, username: str) -> str:
         client = request.client.host if request.client else "?"
@@ -217,6 +231,30 @@ def create_app(
     def admin_me(user: User = Depends(current_admin)) -> dict:
         return user.identity()
 
+    async def admin_corpus(_user: User = Depends(current_admin)):
+        if corpus is None:
+            raise HTTPException(503, "Layanan corpus tidak tersedia.")
+        try:
+            yield corpus
+        except (psycopg.errors.UndefinedColumn, psycopg.errors.UndefinedTable):
+            raise HTTPException(503, "Jalankan scripts.init_database untuk menyiapkan dashboard corpus.") from None
+        except (psycopg.Error, DatabaseConfigurationError):
+            raise HTTPException(503, "Data corpus tidak dapat diakses. Periksa database dan log API.") from None
+
+    @app.get("/admin/dashboard", tags=["admin"])
+    def admin_dashboard(service: CorpusAdmin = Depends(admin_corpus)) -> dict:
+        return service.dashboard()
+
+    @app.post("/admin/corpus/rebuild", tags=["admin"], status_code=status.HTTP_202_ACCEPTED)
+    def rebuild_corpus(
+        user: User = Depends(current_admin), service: CorpusAdmin = Depends(admin_corpus),
+    ) -> dict:
+        return service.enqueue(user.id)
+
+    @app.get("/admin/corpus/rebuild/{job_id}", tags=["admin"])
+    def corpus_job(job_id: ConversationId, service: CorpusAdmin = Depends(admin_corpus)) -> dict:
+        return service.get_job(job_id)
+
     # -- conversations ------------------------------------------------------
 
     @app.get("/conversations", tags=["conversations"])
@@ -270,4 +308,7 @@ def create_default_app() -> FastAPI:
     from api.chat import RAGChat
     from api.store import PostgresAppStore
 
-    return create_app(PostgresAppStore(), RAGChat(), Settings.from_env())
+    return create_app(
+        PostgresAppStore(), RAGChat(), Settings.from_env(),
+        corpus=CorpusAdmin(), knowledge=KnowledgeAdmin(), enable_catalog=True,
+    )

@@ -348,7 +348,7 @@ A database created before `character_roles` existed only needs `python -m script
 
 ## 6. HTTP API for the frontend
 
-`api/` implements the contract in `../docs/API.md` with FastAPI: `/auth/*` (login, register, reset password, logout, me), `/conversations`, `/chat` and `/admin/me`. The admin catalog (`/admin/{resource}`) is not implemented yet.
+`api/` serves authentication, conversations, chat, admin identity, GenshinDB reference catalog CRUD, Prydwen guide management, and the admin corpus dashboard and rebuild endpoints documented in `../docs/API.md`.
 
 ```powershell
 python -m scripts.init_database --with-pgvector   # adds app_users, app_sessions, conversations, messages
@@ -357,6 +357,20 @@ python -m scripts.serve_api                       # http://localhost:8000, inter
 ```
 
 Set `NEXT_PUBLIC_API_URL=http://localhost:8000` in the frontend. Optional `.env` settings: `API_CORS_ORIGINS`, `API_COOKIE_SECURE`, `API_SESSION_DAYS`, `API_CHAT_TIMEOUT` (see `.env.example`).
+
+### Rebuild the corpus from the admin dashboard
+
+Run `python -m scripts.init_database --with-pgvector` to initialize or update the database, including `corpus_rebuild_jobs`. Load the catalog and parser outputs if needed (see section 5.7), start Ollama, and pull the configured embedding model. Then run `python -m scripts.serve_api`, sign in as an admin, and select **Rebuild Corpus** on `/admin`.
+
+The API worker builds chunks from current parser outputs and reuses embeddings for unchanged text. It publishes the rebuilt corpus and records success in one PostgreSQL transaction. Admins can refresh the dashboard to recover the latest status. A queued job can run after a restart. A job interrupted during processing is marked failed so it can be retried. Groq is used by chat generation.
+
+### Manage the reference catalog
+
+Sign in as an admin and open **Karakter**, **Senjata**, or **Artefak** to view and edit existing catalog rows. The API uses the current PostgreSQL schema. Catalog writes preserve imported source metadata and artifact pieces. PostgreSQL rejects deletion when a guide or parser result still references the item.
+
+### Manage Prydwen guides
+
+Run `python -m scripts.init_database` on existing databases to add `prydwen_documents.include_in_corpus`. Existing guides are included by default. On `/admin/knowledge`, admins can import by character name, fetch and parse a newer version of an existing guide, remove it from corpus retrieval, or reactivate it. The importer resolves character links from the Prydwen directory and reuses the existing acquisition and persistence pipeline. The remove action keeps stored documents and parser runs. Run **Rebuild Corpus** after importing or refreshing guides to index the latest outputs. Rebuild and chat both honor the same document setting.
 
 | Topic | How it works |
 |---|---|
@@ -369,7 +383,7 @@ Set `NEXT_PUBLIC_API_URL=http://localhost:8000` in the frontend. Optional `.env`
 | Chat errors | `503` database/Ollama down or `GROQ_API_KEY` missing · `500` empty answer · `504` after `API_CHAT_TIMEOUT` seconds; nothing is saved |
 | Stored, not sent | `messages.metadata`: retrieval status, mode (llm/fallback/rule), fallback reason, grounding issues, timings |
 
-`tests_app/serve_auth_e2e.py` runs the same API on port 8100 with an in-memory store and a fixed chat answer (accounts `user`, `reader`, `admin`; password `e2e-only-password-123`), as `frontend/playwright.config.ts` expects. Without the admin catalog, `admin.spec.ts` still fails.
+`tests_app/serve_auth_e2e.py` runs the same API on port 8100 with an in-memory account store and a fixed chat answer. The catalog browser suite also needs `ARCANUM_E2E_CATALOG_SCHEMA` set to an empty PostgreSQL schema named `test_catalog_<32 lowercase hex characters>` with `database/schema.sql` applied. Use a disposable schema for these tests.
 
 ## 7. Test suite
 
@@ -402,8 +416,6 @@ Implemented in this version:
 - Evaluation set and script (`evaluation/questions.json`, `kb/evaluation.py`, `scripts.evaluate`)
 - HTTP API: accounts, sessions, conversations and `/chat` (`api/`, `scripts.serve_api`, `scripts.create_user`)
 
-Not implemented yet:
-
-- Admin catalog API (`/admin/characters`, `/admin/weapons`, `/admin/artifacts`, `/admin/knowledge`)
+- Admin catalog CRUD, Prydwen guide management, and corpus rebuild jobs (`/admin/*`)
 
 Chunks are built from current parser runs regardless of semantic review status (all runs are still `pending`); retrieval should join `parser_runs` to read the review status rather than copying it into chunk metadata.

@@ -13,6 +13,7 @@ import sys
 from collections import Counter
 
 from kb.chunking import CHUNKER_VERSION, build_chunks, persist_chunks
+from kb.corpus import CURRENT_RUNS
 from kb.db import DatabaseConfigurationError, get_connection
 
 
@@ -27,11 +28,11 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    query = """SELECT r.parser_run_id, d.character_id, ch.name, r.parser_output
+    query = f"""SELECT r.parser_run_id, d.character_id, ch.name, r.parser_output
                FROM parser_runs r
                JOIN prydwen_documents d USING (document_id)
                JOIN characters ch USING (character_id)
-               WHERE r.is_current AND r.parsing_status <> 'failed'"""
+               WHERE {CURRENT_RUNS}"""
     params: tuple = ()
     if args.character:
         query += " AND LOWER(ch.name) = LOWER(%s)"

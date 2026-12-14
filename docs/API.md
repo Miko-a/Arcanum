@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan API HTTP yang **dipanggil oleh frontend** (`frontend/`, Next.js). Isinya disusun dari kode frontend: `lib/api.ts`, `lib/auth.ts`, `types/`, `components/` dan tes Playwright di `frontend/tests/`.
 
-> **Status:** sudah ada di `backend_db_parser/api/` (jalankan `python -m scripts.serve_api`): Auth, Percakapan, Chat, dan `GET /admin/me`. **Belum ada:** katalog admin (`/admin/{resource}`). Server untuk tes Playwright ada di `backend_db_parser/tests_app/serve_auth_e2e.py` (port 8100). Lihat README backend bagian 6 dan [Catatan implementasi](#catatan-implementasi-backend).
+> **Status:** `backend_db_parser/api/` menyediakan Auth, Percakapan, Chat, identitas admin, CRUD katalog GenshinDB, pengelolaan panduan Prydwen, ringkasan corpus, dan job rebuild.
 
 ## Daftar isi
 
@@ -273,29 +273,43 @@ Semua endpoint admin butuh sesi dengan `role = admin`: `401` tanpa sesi, `403` u
 
 Sama seperti `/auth/me`, tetapi `403` bila bukan admin. Dipanggil server Next.js sebelum menampilkan halaman `/admin`.
 
+### `GET /admin/dashboard`
+
+Respons `200` memuat jumlah `characters`, jumlah panduan dengan parser run aktif (`guides`), `chunks` yang dapat diberi embedding, `embedded_chunks` untuk `embedding_model` yang dikonfigurasi, dan `latest_job` (job terbaru atau `null`). Field `postgresql`, `pgvector`, dan `groq_configured` bertipe boolean. Field `ollama` bernilai `ready`, `offline`, atau `model_missing`. `groq_configured` menunjukkan key terisi. Jika database atau skema dashboard belum tersedia, API mengembalikan `503`.
+
+### `POST /admin/corpus/rebuild`
+
+Menerima request tanpa body dengan header `X-Arcanum-Request: 1`. Respons `202` mengembalikan job berstatus `queued`. Rebuild menggunakan hasil parser aktif yang sudah tersimpan, membangun chunk dan embedding untuk model yang dikonfigurasi, lalu memublikasikannya dalam satu transaksi. Job ini memakai corpus yang sudah diimpor. Sinkronisasi katalog, pengambilan panduan Prydwen, dan parsing dijalankan melalui pipeline backend.
+
+`409` jika ada job aktif, `422` jika belum ada hasil parser aktif, dan `503` jika database, pgvector, Ollama, atau model embedding belum siap. Groq diperlukan saat chat menyusun jawaban.
+
+### `GET /admin/corpus/rebuild/{job_id}`
+
+Respons `200` mengembalikan job yang sama dengan bentuk respons `POST`. Job memuat `job_id`, `status`, `embedding_model`, `chunks_total`, `embeddings_total`, `embeddings_done`, `error` (string atau `null`), dan waktu ISO 8601 di `created_at`, `started_at`, serta `finished_at`. Dua waktu terakhir bernilai `null` sebelum tahapnya tercapai. Status terdiri dari `queued`, `chunking`, `embedding`, `succeeded`, dan `failed`. Jumlah embedding menghitung teks unik yang memerlukan embedding baru. Job yang tidak ada menghasilkan `404`.
+
 ### Katalog: `/admin/{resource}`
 
-`resource` ∈ `characters`, `weapons`, `artifacts`, `knowledge`.
+`resource` ∈ `characters`, `weapons`, `artifacts`. Endpoint membaca dan mengubah katalog GenshinDB di PostgreSQL. Request perubahan memerlukan `X-Arcanum-Request: 1`.
 
 | Method | Path | Body | Respons |
 |---|---|---|---|
 | `GET` | `/admin/{resource}` | – | `200`, `CatalogRecord[]` (semua baris; pencarian dan pengurutan dilakukan di frontend) |
-| `POST` | `/admin/{resource}` | field di bawah | `200`/`201`, `CatalogRecord` yang tersimpan (dengan `id`) |
+| `POST` | `/admin/{resource}` | field di bawah | `201`, `CatalogRecord` yang tersimpan (dengan `id`) |
 | `PUT` | `/admin/{resource}/{id}` | field di bawah (lengkap) | `200`, `CatalogRecord` yang tersimpan |
 | `DELETE` | `/admin/{resource}/{id}` | – | `204` |
 
-**Error:** `404` data tidak ada · `409` nama sudah dipakai (POST/PUT) atau data masih dirujuk (DELETE; mis. senjata yang masih dipakai rekomendasi) · `422` isian tidak valid atau referensi katalog tidak ada.
+**Error:** `404` data tidak ada, `409` nama atau varian sudah dipakai atau data masih dirujuk, `422` isian tidak valid, dan `503` database tidak dapat diakses.
 
-Field string dikirim sudah di-*trim*. Field opsional yang dikosongkan dikirim sebagai `""`, sehingga backend sebaiknya menyimpannya sebagai `NULL`. Field angka dikirim sebagai number.
+API memangkas spasi di awal dan akhir teks serta menyimpan isian opsional yang kosong sebagai `NULL`. Kirim rarity sebagai angka bulat. ID yang dikembalikan berasal dari primary key katalog.
 
 #### `characters`
 
 | Field | Tipe | Wajib | Aturan |
 |---|---|---|---|
 | `name` | string | ya | ≤ 160, unik |
-| `element` | string | ya | `Pyro`, `Hydro`, `Anemo`, `Electro`, `Dendro`, `Cryo`, `Geo` |
+| `element` | string | ya | `Pyro`, `Hydro`, `Anemo`, `Electro`, `Dendro`, `Cryo`, `Geo`, `None` |
 | `weapon_type` | string | ya | `Sword`, `Claymore`, `Polearm`, `Bow`, `Catalyst` |
-| `rarity` | number | ya | 1–5 di form; tabel `characters` hanya menerima 4 atau 5 |
+| `rarity` | number | ya | 4 atau 5 |
 | `description` | string | tidak | ≤ 4000 |
 
 Kolom tabel: `name`, `element`, `weapon_type`, `rarity`.
@@ -304,13 +318,14 @@ Kolom tabel: `name`, `element`, `weapon_type`, `rarity`.
 
 | Field | Tipe | Wajib | Aturan |
 |---|---|---|---|
-| `name` | string | ya | ≤ 160, unik |
+| `name` | string | ya | ≤ 160, unik bersama `dupe_alias` |
+| `dupe_alias` | string | tidak | ≤ 160, pembeda varian dengan nama yang sama |
 | `weapon_type` | string | ya | seperti di atas |
 | `rarity` | number | ya | 1–5 |
 | `description` | string | tidak | ≤ 4000 |
 | `effect` | string | tidak | ≤ 4000 |
 
-Kolom tabel: `name`, `weapon_type`, `rarity`, `effect`.
+Kolom tabel: `name`, `dupe_alias`, `weapon_type`, `rarity`, `effect`.
 
 #### `artifacts`
 
@@ -323,22 +338,22 @@ Kolom tabel: `name`, `weapon_type`, `rarity`, `effect`.
 
 Kolom tabel: `name`, `effect_2pc`, `effect_4pc`.
 
-#### `knowledge` (rekomendasi build manual)
+### Panduan Prydwen
 
-Menghubungkan satu karakter dengan **tepat satu** senjata atau set artefak.
+| Method | Path | Respons |
+|---|---|---|
+| GET | `/admin/knowledge` | `200` daftar panduan, termasuk yang dikeluarkan |
+| POST | `/admin/knowledge` | `200` panduan untuk `{"character": "Raiden Shogun"}`. Memakai hasil parser yang sudah tersedia atau mengimpor dari direktori Prydwen |
+| GET | `/admin/knowledge/{document_id}` | `200` metadata panduan, status parser, dan `sections` berisi judul dan teks hasil parser |
+| PUT | `/admin/knowledge/{document_id}` | `200` hasil setelah mengambil dan memparse ulang halaman yang sama |
+| PUT | `/admin/knowledge/{document_id}/activate` | `200` panduan kembali diikutsertakan dalam corpus |
+| DELETE | `/admin/knowledge/{document_id}` | `204` panduan dikeluarkan dari corpus. Dokumen dan riwayat parser disimpan |
 
-| Field | Tipe | Wajib | Aturan |
-|---|---|---|---|
-| `character_id` | number | ya | `id` dari `/admin/characters` |
-| `weapon_id` | number \| null | salah satu | `id` dari `/admin/weapons` |
-| `artifact_id` | number \| null | salah satu | `id` dari `/admin/artifacts` |
-| `role` | string | ya | ≤ 160, mis. "Support" |
-| `rank` | number | ya | 1–1000 |
-| `reason` | string | ya | ≤ 4000 |
-| `condition` | string | tidak | ≤ 4000 |
-| `source` | string | ya | ≤ 160 |
+Respons panduan memuat `document_id`, `character`, `page_title`, `source_url`, `source_last_updated`, `include_in_corpus`, `last_fetched_at`, `parser_run_id`, `parser_version`, `parsing_status`, `semantic_review_status`, dan `chunk_count`. Status dan versi parser berasal dari run aktif. `include_in_corpus` menjadi false saat panduan dikeluarkan.
 
-Halaman ini juga memuat `/admin/characters`, `/admin/weapons`, dan `/admin/artifacts` untuk menampilkan nama dari `*_id`.
+Endpoint ini memerlukan role admin. Request perubahan juga memerlukan `X-Arcanum-Request: 1`. API mengembalikan `404` untuk panduan yang tidak ditemukan, `409` ketika impor lain sedang berjalan, `422` untuk karakter atau hasil parser yang tidak dapat dipakai, `502` ketika akuisisi atau parsing gagal, dan `503` ketika katalog atau database belum siap.
+
+Setelah impor atau pembaruan, jalankan Rebuild Corpus untuk membuat embedding versi terbaru. Panduan yang dikeluarkan segera tersaring dari pencarian RAG dan tetap dikecualikan pada rebuild berikutnya.
 
 ---
 
@@ -357,8 +372,11 @@ Halaman ini juga memuat `/admin/characters`, `/admin/weapons`, dan `/admin/artif
 | DELETE | `/conversations/{id}` | ya | `204` |
 | POST | `/chat` | ya | `200` `ChatResponse` |
 | GET | `/admin/me` | admin | `200` `Identity` |
+| GET | `/admin/dashboard` | admin | `200` ringkasan corpus dan job terakhir |
+| POST | `/admin/corpus/rebuild` | admin | `202` job rebuild |
+| GET | `/admin/corpus/rebuild/{job_id}` | admin | `200` status job rebuild |
 | GET | `/admin/{resource}` | admin | `200` `CatalogRecord[]` |
-| POST | `/admin/{resource}` | admin | `200/201` `CatalogRecord` |
+| POST | `/admin/{resource}` | admin | `201` `CatalogRecord` |
 | PUT | `/admin/{resource}/{id}` | admin | `200` `CatalogRecord` |
 | DELETE | `/admin/{resource}/{id}` | admin | `204` |
 
@@ -366,12 +384,10 @@ Halaman ini juga memuat `/admin/characters`, `/admin/weapons`, dan `/admin/artif
 
 ## Catatan implementasi backend
 
-Hal-hal yang belum ada atau perlu diputuskan sebelum API dibuat:
-
 1. **Server API (FastAPI) sudah ada** untuk Auth, Percakapan, Chat, dan `/admin/me`. `tests_app/serve_auth_e2e.py` menjalankannya di port 8100 dengan penyimpanan di memori, akun `user`, `reader`, dan `admin` (password `e2e-only-password-123`), serta `/chat` versi fixture (`[Fixture test]`, sumber `Test fixture · Guide fixture`, `fixture error` → 500, `fixture no sources`, `fixture timeout` → 504). Akun admin di server sungguhan dibuat dengan `python -m scripts.create_user <nama> --admin`.
-2. **Tabel aplikasi sudah ada di `database/schema.sql`:** `app_users`, `app_sessions`, `conversations`, `messages` (dengan `sources` dan `metadata` JSONB).
-3. **Nama `id`.** Frontend memakai `id`, sedangkan tabel memakai `character_id`, `weapon_id`, `artifact_id`. API perlu memetakannya.
-4. **Kolom yang belum ada.** `characters.description` dan `artifacts.effect_1pc/2pc/4pc` sudah ada. Untuk senjata, frontend memakai `effect` dan `description`, yang sesuai dengan kolom `weapons.effect` dan `weapons.description`.
-5. **Resource `knowledge` belum punya tabel**, dan modelnya berbeda dari backend sekarang. Frontend mengharapkan rekomendasi yang diisi manual (karakter + item + role + peringkat + alasan + sumber). Pengetahuan RAG saat ini berasal dari guide Prydwen (`parser_runs` → `document_chunks`) dan tidak diedit lewat admin. Perlu diputuskan: membuat tabel rekomendasi manual (lalu menjadikannya chunk juga), menampilkan chunk Prydwen sebagai data baca-saja, atau menghapus menu ini dari frontend.
-6. **Penghapusan katalog.** Tabel `characters`, `artifacts`, dan `weapons` dirujuk oleh `prydwen_documents`, `document_chunks`, dan `parser_entity_mentions` dengan `ON DELETE RESTRICT`. Error foreign key dari PostgreSQL harus diubah menjadi `409`.
+2. `database/schema.sql` mendefinisikan `app_users`, `app_sessions`, `conversations`, `messages`, dan `corpus_rebuild_jobs`. Jalankan ulang `python -m scripts.init_database` untuk menambahkan tabel job ke database yang sudah ada.
+3. Endpoint katalog memetakan `character_id`, `weapon_id`, dan `artifact_id` menjadi `id` untuk frontend.
+4. Saat mengubah jenis senjata atau elemen di katalog, API menyimpan label dan kode GenshinDB yang sesuai.
+5. Rekomendasi RAG berasal dari panduan Prydwen. `prydwen_documents.include_in_corpus` menyimpan pilihan admin, dan `parser_runs.is_current` menunjukkan hasil parser terbaru untuk setiap dokumen.
+6. PostgreSQL menjaga referensi antara katalog, panduan, chunk, dan hasil parser. API mengembalikan `409` jika penghapusan melanggar foreign key.
 7. **Generasi jawaban sudah ada**: `RAGPipeline.ask(message)` di `backend_db_parser/kb/generation.py` (lihat README bagian 5.5). Hasilnya `Answer` dengan `answer` dan `sources` yang sudah berbentuk `ChatResponse`. `mode = rule` untuk pesan aturan V1–V5, `mode = fallback` bila Groq gagal atau jawaban tidak lolos cek grounding. Endpoint `/chat` cukup memanggilnya dan menyimpan pesan; `503` bila DB, Ollama, atau `GROQ_API_KEY` tidak tersedia. Satu pertanyaan memakan sekitar 4–5 detik.

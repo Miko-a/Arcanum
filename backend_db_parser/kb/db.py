@@ -84,10 +84,10 @@ def get_character_by_name(name: str) -> dict[str, Any] | None:
     return _fetch_one("SELECT * FROM characters WHERE LOWER(name)=LOWER(%s)", (name,))
 
 
-def list_characters(*, limit: int = 100, offset: int = 0) -> list[dict[str, Any]]:
-    _validate_pagination(limit, offset)
+def list_characters(*, limit: int | None = 100, offset: int = 0) -> list[dict[str, Any]]:
+    _validate_pagination(limit, offset, allow_unlimited=True)
     return _fetch_all(
-        "SELECT * FROM characters ORDER BY name LIMIT %s OFFSET %s", (limit, offset)
+        "SELECT * FROM characters ORDER BY name, character_id LIMIT %s OFFSET %s", (limit, offset)
     )
 
 
@@ -102,12 +102,14 @@ def search_characters(query: str, *, limit: int = 20) -> list[dict[str, Any]]:
 def create_character(
     *, name: str, rarity: int, element: str, weapon_type: str,
     fullname: str | None = None, title: str | None = None, description: str | None = None,
+    element_code: str | None = None, weapon_type_code: str | None = None,
 ) -> dict[str, Any]:
     with get_connection() as conn:
         return conn.execute(
-            """INSERT INTO characters (name, fullname, title, description, rarity, element, weapon_type)
-               VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
-            (name, fullname, title, description, rarity, element, weapon_type),
+            """INSERT INTO characters (name, fullname, title, description, rarity, element, weapon_type,
+                                       element_code, weapon_type_code)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
+            (name, fullname, title, description, rarity, element, weapon_type, element_code, weapon_type_code),
         ).fetchone()
 
 
@@ -148,10 +150,10 @@ def get_artifact_by_name(name: str) -> dict[str, Any] | None:
         return artifact
 
 
-def list_artifacts(*, limit: int = 100, offset: int = 0) -> list[dict[str, Any]]:
-    _validate_pagination(limit, offset)
+def list_artifacts(*, limit: int | None = 100, offset: int = 0) -> list[dict[str, Any]]:
+    _validate_pagination(limit, offset, allow_unlimited=True)
     return _fetch_all(
-        "SELECT * FROM artifacts ORDER BY name LIMIT %s OFFSET %s", (limit, offset)
+        "SELECT * FROM artifacts ORDER BY name, artifact_id LIMIT %s OFFSET %s", (limit, offset)
     )
 
 
@@ -274,9 +276,9 @@ def search_weapons(query: str, *, limit: int = 20) -> list[dict[str, Any]]:
     )
 
 
-def list_weapons(*, limit: int = 100, offset: int = 0) -> list[dict[str, Any]]:
-    _validate_pagination(limit, offset)
-    return _fetch_all("SELECT * FROM weapons ORDER BY name LIMIT %s OFFSET %s", (limit, offset))
+def list_weapons(*, limit: int | None = 100, offset: int = 0) -> list[dict[str, Any]]:
+    _validate_pagination(limit, offset, allow_unlimited=True)
+    return _fetch_all("SELECT * FROM weapons ORDER BY name, weapon_id LIMIT %s OFFSET %s", (limit, offset))
 
 
 def create_weapon(
@@ -285,16 +287,18 @@ def create_weapon(
     effect_name: str | None = None, effect: str | None = None,
     stats: Any = None, game_version: str | None = None,
     source_id: int | None = None, refinements: dict[str, Any] | None = None,
+    description: str | None = None, weapon_type_code: str | None = None,
 ) -> dict[str, Any]:
     with get_connection() as conn:
         return conn.execute(
             """INSERT INTO weapons
                (name, dupe_alias, weapon_type, rarity, best_refinement, subvalue,
-                effect_name, effect, stats, game_version, source_id, refinements)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
+                             effect_name, effect, stats, game_version, source_id, refinements,
+                             description, weapon_type_code)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING *""",
             (name, dupe_alias, weapon_type, rarity, best_refinement, subvalue,
              effect_name, effect, Jsonb(stats) if stats is not None else None, game_version,
-             source_id, Jsonb(refinements or {})),
+             source_id, Jsonb(refinements or {}), description, weapon_type_code),
         ).fetchone()
 
 
@@ -320,8 +324,8 @@ def delete_weapon(weapon_id: int) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def _validate_pagination(limit: int, offset: int) -> None:
-    if not isinstance(limit, int) or not 1 <= limit <= 1000:
+def _validate_pagination(limit: int | None, offset: int, *, allow_unlimited: bool = False) -> None:
+    if not (allow_unlimited and limit is None) and (not isinstance(limit, int) or not 1 <= limit <= 1000):
         raise ValueError("limit must be an integer between 1 and 1000")
     if not isinstance(offset, int) or offset < 0:
         raise ValueError("offset must be a non-negative integer")

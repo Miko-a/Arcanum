@@ -11,6 +11,7 @@ import argparse
 import sys
 import time
 
+from kb.corpus import CURRENT_RUNS
 from kb.db import DatabaseConfigurationError, get_connection
 from kb.embedding import EmbeddingError, OllamaEmbedder, to_pgvector
 
@@ -25,10 +26,11 @@ def main() -> int:
         parser.error("--batch-size must be at least 1")
 
     embedder = OllamaEmbedder(model=args.model)
-    query = """SELECT c.chunk_id, c.content
+    query = f"""SELECT c.chunk_id, c.content
                FROM document_chunks c
-               JOIN parser_runs r ON r.parser_run_id = c.parser_run_id AND r.is_current
-               WHERE c.embedding_status <> 'excluded'"""
+               JOIN parser_runs r ON r.parser_run_id = c.parser_run_id
+               JOIN prydwen_documents d ON d.document_id = r.document_id
+               WHERE {CURRENT_RUNS} AND c.embedding_status <> 'excluded'"""
     params: tuple = ()
     if not args.force:
         query += """ AND NOT EXISTS (SELECT 1 FROM chunk_embeddings e

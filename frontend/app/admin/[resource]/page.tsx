@@ -1,9 +1,12 @@
 import { notFound } from 'next/navigation';
 import { CatalogPage } from '@/components/admin/catalog-page';
-import { resources, type Resource } from '@/components/admin/resources';
+import { KnowledgePage } from '@/components/admin/knowledge-page';
+import { resources } from '@/components/admin/resources';
 
 export default async function AdminResource({ params }: { params: Promise<{ resource: string }> }) {
   const { resource } = await params;
-  if (!resources.some(value => value === resource)) notFound();
-  return <CatalogPage key={resource} resource={resource as Resource} />;
+  const entry = resources.find(value => value === resource);
+  if (!entry) notFound();
+  if (entry === 'knowledge') return <KnowledgePage />;
+  return <CatalogPage key={entry} resource={entry} />;
 }
