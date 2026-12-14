@@ -1,10 +1,11 @@
-"""Evaluate retrieval (rules vs plain pgvector) and, optionally, the generated answers.
+"""Evaluate retrieval (rules vs plain pgvector), RAG answers, and optional LLM-only baseline.
 
 Usage (from backend_db_parser/, with the database and Ollama running):
-    python -m scripts.evaluate                         # retrieval, keyword parser, k=6
-    python -m scripts.evaluate --parser groq --delay 8 # parse with Groq (rate limit: ~8,000 tokens/min)
-    python -m scripts.evaluate --answers --delay 20    # also generate answers with Groq
-    python -m scripts.evaluate --check-labels          # only check that the gold labels match chunks
+    python -m scripts.evaluate                             # retrieval, keyword parser, k=6
+    python -m scripts.evaluate --parser groq --delay 8     # parse with Groq
+    python -m scripts.evaluate --answers --delay 20        # also generate RAG answers with Groq
+    python -m scripts.evaluate --baseline-llm --delay 20   # compare LLM-only baseline (no RAG)
+    python -m scripts.evaluate --check-labels              # only check that the gold labels match chunks
 
 Results are written as JSON to evaluation/results/.
 """
@@ -19,7 +20,14 @@ from pathlib import Path
 
 from kb.db import DatabaseConfigurationError
 from kb.embedding import EmbeddingError
-from kb.evaluation import MODES, check_labels, evaluate_answers, evaluate_retrieval, load_questions
+from kb.evaluation import (
+    MODES,
+    check_labels,
+    evaluate_answers,
+    evaluate_llm_only_baseline,
+    evaluate_retrieval,
+    load_questions,
+)
 from kb.paths import ROOT
 
 QUESTIONS_PATH = ROOT / "evaluation" / "questions.json"
@@ -56,7 +64,7 @@ def print_retrieval(report: dict) -> None:
 
 def print_answers(report: dict) -> None:
     summary = report["summary"]
-    print(f"\nAnswers (k={report['k']})")
+    print(f"\nAnswers — RAG + Grounding Validator (k={report['k']})")
     for key, value in summary.items():
         print(f"  {key}: {value}")
     for row in report["questions"]:
@@ -73,14 +81,23 @@ def print_answers(report: dict) -> None:
             print(f"  {row['id']}: " + "; ".join(flags))
 
 
+def print_baseline(report: dict) -> None:
+    summary = report["summary"]
+    print(f"\nBaseline — LLM-only without RAG (k={report['k']})")
+    for key, value in summary.items():
+        print(f"  {key}: {value}")
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="Evaluate rule-guided retrieval and answer generation.")
+    parser = argparse.ArgumentParser(description="Evaluate rule-guided retrieval, RAG answers, and LLM-only baseline.")
     parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH)
     parser.add_argument("--parser", choices=("offline", "groq"), default="offline",
                         help="offline (default) isolates retrieval from the LLM parser and is free.")
     parser.add_argument("--k", type=int, default=6)
-    parser.add_argument("--answers", action="store_true", help="Also generate and score answers (uses Groq).")
+    parser.add_argument("--answers", action="store_true", help="Also generate and score RAG answers (uses Groq).")
+    parser.add_argument("--baseline-llm", action="store_true",
+                        help="Also evaluate LLM-only baseline without RAG context (uses Groq).")
     parser.add_argument("--delay", type=float, default=0.0, help="Seconds between questions (Groq rate limit).")
     parser.add_argument("--only", nargs="*", help="Only these question ids.")
     parser.add_argument("--check-labels", action="store_true", help="Check the gold labels and stop.")
@@ -104,6 +121,7 @@ def main() -> int:
         output = {
             "created_at": datetime.now().isoformat(timespec="seconds"),
             "parser": args.parser,
+            "model": pipeline.generator.client.model,
             "retrieval": evaluate_retrieval(questions, pipeline.retriever, pipeline.parse, k=args.k,
                                             delay=args.delay if args.parser == "groq" else 0.0),
         }
@@ -112,11 +130,27 @@ def main() -> int:
             output["answers"] = evaluate_answers(questions, pipeline.retriever, pipeline.parse, pipeline.generator,
                                                  k=args.k, delay=args.delay)
             print_answers(output["answers"])
+        if args.baseline_llm:
+            output["baseline_llm"] = evaluate_llm_only_baseline(
+                questions,
+                pipeline.retriever,
+                pipeline.parse,
+                pipeline.generator.client,
+                item_names=pipeline.generator.item_names,
+                character_names=pipeline.generator.character_names,
+                k=args.k,
+                delay=args.delay,
+            )
+            print_baseline(output["baseline_llm"])
     except (DatabaseConfigurationError, EmbeddingError) as exc:
         print(f"EVALUATION FAILED: {exc}", file=sys.stderr)
         return 1
 
-    out = args.out or RESULTS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-{args.parser}{'-answers' if args.answers else ''}.json"
+    suffix = "".join([
+        "-answers" if args.answers else "",
+        "-baseline" if args.baseline_llm else "",
+    ])
+    out = args.out or RESULTS_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-{args.parser}{suffix}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nSaved {out}")
