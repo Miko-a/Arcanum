@@ -17,6 +17,12 @@ CREATE TABLE IF NOT EXISTS chunk_embeddings (
 );
 CREATE INDEX IF NOT EXISTS ix_chunk_embeddings_model ON chunk_embeddings (embedding_model);
 
--- Do not create an HNSW/IVFFlat index until the team selects one embedding model
--- and dimension. The final index definition should use the matching operator class,
--- for example vector_cosine_ops for cosine distance.
+-- The `embedding` column has no fixed dimension, so the HNSW index is a partial
+-- expression index for the chosen model (qwen3-embedding:0.6b, 1024 dimensions,
+-- cosine distance). To use it, a query must repeat the same expression and filter:
+--   WHERE embedding_model = 'qwen3-embedding:0.6b'
+--   ORDER BY embedding::vector(1024) <=> '<query vector>'::vector(1024)
+-- Changing the embedding model requires a new index with its own dimension.
+CREATE INDEX IF NOT EXISTS ix_chunk_embeddings_qwen3_06b_hnsw
+    ON chunk_embeddings USING hnsw ((embedding::vector(1024)) vector_cosine_ops)
+    WHERE embedding_model = 'qwen3-embedding:0.6b';

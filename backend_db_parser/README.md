@@ -20,12 +20,18 @@ backend_db_parser/
   kb/            Database access layer + shared helpers
     paths.py       All filesystem paths (data/, database/, output/, fixtures)
     utils.py       norm, norm_key, load_json, atomic_write_json
-    db.py, catalog_provider.py, parser_persistence.py
-  prydwen/       Prydwen parser (parser.py) and acquisition CLI (acquire.py)
+    db.py, catalog_provider.py, parser_persistence.py, character_roles.py
+    chunking.py, embedding.py   RAG chunks and Ollama embeddings
+    query_parser.py, retrieval.py   question -> structured query -> rule-guided retrieval
+    generation.py, groq.py          prompt from the retrieved chunks -> Groq answer -> grounding check
+    evaluation.py                   retrieval and answer metrics for evaluation/questions.json
+  api/           HTTP API for the frontend (FastAPI): app.py, store.py, chat.py, security.py
+  prydwen/       Prydwen parser (parser.py), tier list parser (tier_list.py) and acquisition CLI (acquire.py)
   scripts/       Database setup, GenshinDB import/sync, parser preview/persist tools
   database/      SQL schema and migrations
   data/          GenshinDB snapshot, sample catalog and sample Prydwen HTML
   tests/         All tests (tests/prydwen/ holds the parser regression suite)
+  tests_app/     serve_auth_e2e.py: API server for the frontend's Playwright tests
   docker-compose.yaml   PostgreSQL 18 + pgvector database container
 ```
 
@@ -85,7 +91,7 @@ python -m scripts.load_json
 python -m scripts.migrate_database
 ```
 
-`init_database` reports that the database already exists (Docker created it empty); that is expected. It then applies `database/schema.sql` and `database/pgvector.sql` (the `vector` extension and the `chunk_embeddings` table).
+`init_database` reports that the database already exists (Docker created it empty); that is expected. It then applies `database/schema.sql` and `database/pgvector.sql` (the `vector` extension, the `chunk_embeddings` table and its HNSW index). It never drops anything, so rerun it after pulling schema changes — for example, a database created before the HNSW index was added needs `python -m scripts.init_database --with-pgvector` once more.
 
 Check that pgvector is enabled:
 
@@ -182,15 +188,23 @@ Cached parser JSON is also checked against the current PostgreSQL parser run. An
 
 The acquisition code applies its existing crawl-delay handling between requests. Avoid parallel requests or bulk scraping. Review the site's current terms and robots policy before running broader acquisition.
 
+### 4.1 Character roles from the tier list
+
+Retrieval rule V5 checks a requested role against [Prydwen's tier list](https://www.prydwen.gg/genshin-impact/tier-list), which puts every character in one or more of three roles: On-Field DPS, Damage Support, Pure Support / Sustain. One request reads all characters:
+
+```powershell
+python -m prydwen.acquire --sync-tier-list             # fetch, parse, replace character_roles
+python -m prydwen.acquire --sync-tier-list --reparse   # reparse data/raw/prydwen/tier_list.html, no HTTP
+```
+
+The parsed roles are also written to `data/processed/prydwen/tier_list.json`. Rows go to `character_roles` (character, role, tier such as `T1.5`, tags such as `reaction` or `high app`). Names not in the GenshinDB catalog (the elemental `Traveler` variants) are skipped and listed. A page whose layout no longer parses leaves the saved HTML and the table unchanged. The page shown is the "Overall" tier list.
+
 For backward compatibility only, a local pre-generated catalog can be selected with:
 
 ```powershell
 python -m prydwen.acquire --character "Raiden Shogun" --catalog-source file
 ```
 
-<<<<<<< Updated upstream
-## 5. Test suite
-=======
 ## 5. RAG: chunks and embeddings
 
 The RAG layer turns the current parser runs into retrieval chunks (`document_chunks`) and stores one vector per chunk (`chunk_embeddings`, pgvector).
@@ -372,7 +386,6 @@ Run `python -m scripts.init_database` on existing databases to add `prydwen_docu
 `tests_app/serve_auth_e2e.py` runs the same API on port 8100 with an in-memory account store and a fixed chat answer. The catalog browser suite also needs `ARCANUM_E2E_CATALOG_SCHEMA` set to an empty PostgreSQL schema named `test_catalog_<32 lowercase hex characters>` with `database/schema.sql` applied. Use a disposable schema for these tests.
 
 ## 7. Test suite
->>>>>>> Stashed changes
 
 Run the whole suite (database backend, provider and the Prydwen parser regression tests in `tests/prydwen/`):
 
@@ -384,7 +397,7 @@ python -m pytest -q
 
 The parser's original regression fixtures are offline snapshots. They do not scrape Prydwen.
 
-## 6. Current integration boundary
+## 8. Current integration boundary
 
 Implemented in this version:
 
@@ -394,11 +407,15 @@ Implemented in this version:
 - Idempotent reuse of an identical current parser run
 - Offline parser smoke-test script with optional database persistence
 - Existing Prydwen acquisition, raw HTML, and local JSON output flow
+- Offline loading of the 10 fixture characters (`scripts.load_fixtures`)
+- Chunk generation into `document_chunks` with retrieval metadata (`kb/chunking.py`, `scripts.build_chunks`)
+- Embedding generation with Ollama `qwen3-embedding:0.6b` and pgvector storage with an HNSW index (`kb/embedding.py`, `scripts.embed_chunks`)
+- Character roles from Prydwen's tier list (`prydwen/tier_list.py`, `kb/character_roles.py`, `prydwen.acquire --sync-tier-list`)
+- Query parsing with Groq or keywords (`kb/query_parser.py`) and rule-guided retrieval (`kb/retrieval.py`, `scripts.retrieve`)
+- Answer generation with Groq, grounding check and fallback (`kb/generation.py`, `scripts.ask`)
+- Evaluation set and script (`evaluation/questions.json`, `kb/evaluation.py`, `scripts.evaluate`)
+- HTTP API: accounts, sessions, conversations and `/chat` (`api/`, `scripts.serve_api`, `scripts.create_user`)
 
-Not implemented yet:
+- Admin catalog CRUD, Prydwen guide management, and corpus rebuild jobs (`/admin/*`)
 
-- Document chunk generation into `document_chunks`
-- Embedding generation and pgvector storage
-- Retrieval API / hybrid retrieval
-
-Parser JSON persistence and entity-mention persistence are separate from RAG chunking. The next backend step is to build reviewed/grounded document chunks from the persisted parser output; embeddings and retrieval should follow after the chunk schema and content strategy are confirmed.
+Chunks are built from current parser runs regardless of semantic review status (all runs are still `pending`); retrieval should join `parser_runs` to read the review status rather than copying it into chunk metadata.

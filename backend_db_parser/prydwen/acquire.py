@@ -28,9 +28,12 @@ from kb.paths import (
     REGISTRY_PATH,
     ROOT,
     SAMPLE_CATALOG_PATH,
+    TIER_LIST_PROCESSED_PATH,
+    TIER_LIST_RAW_PATH,
 )
 from kb.utils import atomic_write_json, load_json, norm, norm_key
 from prydwen.parser import PARSER_VERSION, extract_build, render_summary
+from prydwen.tier_list import TIER_LIST_PARSER_VERSION, TIER_LIST_URL, TierListError, parse_tier_list
 
 INDEX_URL = "https://www.prydwen.gg/genshin-impact/characters"
 BASE_URL = "https://www.prydwen.gg"
@@ -207,12 +210,22 @@ def registry_key(canonical_name: str) -> str:
     return norm_key(canonical_name)
 
 
-def request_prydwen(url: str, timeout: int = 30) -> tuple[str, int]:
+def check_prydwen_url(url: str) -> None:
+    """Allow only the character directory, character pages and the tier list."""
     parsed = urlparse(url)
     if parsed.netloc.lower() not in {"www.prydwen.gg", "prydwen.gg"}:
         raise AcquisitionError("Hanya URL publik Prydwen yang diizinkan.")
-    if not (parsed.path == "/genshin-impact/characters" or parsed.path.startswith("/genshin-impact/characters/")):
-        raise AcquisitionError("URL berada di luar direktori/halaman karakter Genshin Impact Prydwen.")
+    allowed = (
+        parsed.path == "/genshin-impact/characters"
+        or parsed.path.startswith("/genshin-impact/characters/")
+        or parsed.path == urlparse(TIER_LIST_URL).path
+    )
+    if not allowed:
+        raise AcquisitionError("URL berada di luar direktori karakter, halaman karakter, atau tier list Genshin Impact Prydwen.")
+
+
+def request_prydwen(url: str, timeout: int = 30) -> tuple[str, int]:
+    check_prydwen_url(url)
 
     # Persist the last request timestamp so repeated executions respect the
     # Crawl-delay previously observed in Prydwen's robots.txt.
@@ -448,6 +461,47 @@ def reparse_character(user_input: str, catalog: dict[str, Any]) -> tuple[str, di
     save_registry(registry)
     return canonical, data, "local_reparse"
 
+def sync_tier_list(*, reparse: bool = False) -> dict[str, Any]:
+    """Fetch (or, with ``reparse``, reread) the tier list and save the parsed roles as JSON.
+
+    The raw HTML is written only after it parses, so a changed page layout
+    never replaces the last good copy.
+    """
+    if reparse:
+        if not TIER_LIST_RAW_PATH.is_file():
+            raise AcquisitionError(
+                f"HTML tier list belum tersimpan di {TIER_LIST_RAW_PATH.relative_to(ROOT)}. "
+                "Jalankan --sync-tier-list tanpa --reparse terlebih dahulu."
+            )
+        html, http_status, mode = TIER_LIST_RAW_PATH.read_text(encoding="utf-8"), None, "local_reparse"
+    else:
+        html, http_status = request_prydwen(TIER_LIST_URL)
+        mode = "live_fetch"
+
+    try:
+        entries = parse_tier_list(html)
+    except TierListError as exc:
+        raise AcquisitionError(str(exc)) from exc
+
+    if not reparse:
+        RAW_DIR.mkdir(parents=True, exist_ok=True)
+        TIER_LIST_RAW_PATH.write_text(html, encoding="utf-8")
+    payload = {
+        "source": "Prydwen Genshin Impact Tier List",
+        "source_url": TIER_LIST_URL,
+        "parser_version": TIER_LIST_PARSER_VERSION,
+        "retrieval_mode": mode,
+        "http_status": http_status,
+        "content_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
+        "parsed_at_utc": iso_now(),
+        "character_count": len({entry["name"] for entry in entries}),
+        "entries": entries,
+    }
+    PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    atomic_write_json(TIER_LIST_PROCESSED_PATH, payload)
+    return payload
+
+
 def print_result(character: str, data: dict[str, Any], mode: str) -> None:
     source = data.get("source", {})
     metrics = data.get("metrics", {})
@@ -481,6 +535,11 @@ def main() -> int:
     parser.add_argument("--reparse", action="store_true", help="Re-run the parser against stored raw HTML without an HTTP request")
     parser.add_argument("--sync-prydwen-index", action="store_true", help="Fetch only the Prydwen character directory and save its verified page links")
     parser.add_argument(
+        "--sync-tier-list",
+        action="store_true",
+        help="Fetch the Prydwen tier list (one request) and store character roles; with --reparse, reread the saved HTML",
+    )
+    parser.add_argument(
         "--catalog-source",
         choices=("database", "file"),
         default=os.getenv("PRYDWEN_CATALOG_SOURCE", "database"),
@@ -503,8 +562,37 @@ def main() -> int:
             print("No character page was fetched in this command; run acquisition as a separate command.")
             return 0
 
+        if args.sync_tier_list:
+            if args.character or args.refresh:
+                parser.error("--sync-tier-list tidak dipakai bersama --character atau --refresh.")
+            result = sync_tier_list(reparse=args.reparse)
+            entries = result["entries"]
+            print(f"Tier list parsed : {result['character_count']} characters, {len(entries)} role entries")
+            print(f"Retrieval mode   : {result['retrieval_mode']}")
+            if result["http_status"] is not None:
+                print(f"HTTP status      : {result['http_status']}")
+            print(f"JSON saved       : {TIER_LIST_PROCESSED_PATH.relative_to(ROOT)}")
+            if args.no_db_persist:
+                print("PostgreSQL persistence: skipped")
+                return 0
+            import psycopg
+
+            from kb.character_roles import persist_character_roles
+            from kb.db import DatabaseConfigurationError
+
+            try:
+                saved = persist_character_roles(entries, result["source_url"])
+            except (psycopg.Error, DatabaseConfigurationError) as exc:
+                print(f"TIER LIST PERSISTENCE FAILED: {type(exc).__name__}: {exc}", file=sys.stderr)
+                print("If character_roles is missing, run `python -m scripts.init_database` (non-destructive).", file=sys.stderr)
+                return 2
+            print(f"PostgreSQL persistence: {saved['rows_saved']} rows for {saved['characters_saved']} characters")
+            if saved["unmatched"]:
+                print(f"Not in catalog (skipped): {', '.join(saved['unmatched'])}")
+            return 0
+
         if not args.character:
-            parser.error("--character wajib diisi, kecuali ketika memakai --sync-prydwen-index.")
+            parser.error("--character wajib diisi, kecuali ketika memakai --sync-prydwen-index atau --sync-tier-list.")
 
         if args.refresh and args.reparse:
             parser.error("--refresh dan --reparse tidak bisa digunakan bersamaan.")

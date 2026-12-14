@@ -230,8 +230,6 @@ CREATE INDEX IF NOT EXISTS ix_document_chunks_profile_context
     ON document_chunks (character_id, build_profile, build_context_type, build_context_value);
 CREATE INDEX IF NOT EXISTS ix_document_chunks_metadata_gin ON document_chunks USING GIN (metadata);
 
-<<<<<<< Updated upstream
-=======
 -- Character roles from Prydwen's tier list (one row per character and role).
 -- Replaced as a whole by `python -m prydwen.acquire --sync-tier-list`.
 CREATE TABLE IF NOT EXISTS character_roles (
@@ -307,6 +305,5 @@ CREATE TABLE IF NOT EXISTS corpus_rebuild_jobs (
 CREATE UNIQUE INDEX IF NOT EXISTS ux_corpus_rebuild_active ON corpus_rebuild_jobs ((1))
     WHERE status IN ('queued', 'chunking', 'embedding');
 
->>>>>>> Stashed changes
 -- Update timestamps are maintained by the application/importer for now. This keeps
 -- the schema portable and avoids hidden trigger behavior in the first iteration.

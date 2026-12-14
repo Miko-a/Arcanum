@@ -1,0 +1,262 @@
+{
+  "version": "1.0",
+  "description": "Evaluation questions for rule-guided retrieval. 'relevant' and 'excluded' are chunk section titles of 'character' (see document_chunks.section_title). 'answer_items' must appear in a generated answer. Gold labels were drafted from the chunk list and need a human review.",
+  "questions": [
+    {
+      "id": "topic-nahida-artifact",
+      "category": "topic",
+      "question": "nahida artifact apa",
+      "expected_status": "ok",
+      "character": "Nahida",
+      "relevant": ["Artifact - General - Deepwood Memories", "Artifact - General - Instructor"],
+      "answer_items": ["Deepwood Memories"]
+    },
+    {
+      "id": "topic-furina-weapon",
+      "category": "topic",
+      "question": "senjata terbaik buat furina apa",
+      "expected_status": "ok",
+      "character": "Furina",
+      "relevant": ["Weapon ranking"]
+    },
+    {
+      "id": "topic-neuvillette-main-stats",
+      "category": "topic",
+      "question": "neuvillette main stat sands apa",
+      "expected_status": "ok",
+      "character": "Neuvillette",
+      "relevant": ["Main stats"]
+    },
+    {
+      "id": "topic-kinich-weapon",
+      "category": "topic",
+      "question": "kinich pakai senjata apa",
+      "expected_status": "ok",
+      "character": "Kinich",
+      "relevant": ["Weapon ranking", "Weapon overview"]
+    },
+    {
+      "id": "topic-mualani-artifact",
+      "category": "topic",
+      "question": "mualani artifact yang bagus apa",
+      "expected_status": "ok",
+      "character": "Mualani",
+      "relevant": [
+        "Artifact - General - Obsidian Codex",
+        "Artifact - General - Heart of Depth",
+        "Artifact - General - 2PC Hydro / HP% / EM Combinations"
+      ],
+      "answer_items": ["Obsidian Codex"]
+    },
+    {
+      "id": "role-mavuika-support",
+      "category": "role",
+      "question": "mavuika support artifact apa",
+      "expected_status": "ok",
+      "character": "Mavuika",
+      "relevant": ["Artifact - Support - Obsidian Codex", "Artifact - Support - Scroll of the Hero of Cinder City"],
+      "excluded": ["Artifact - Main DPS - Obsidian Codex"]
+    },
+    {
+      "id": "role-raiden-main-dps",
+      "category": "role",
+      "question": "raiden main dps artifact apa",
+      "expected_status": "ok",
+      "character": "Raiden Shogun",
+      "relevant": [
+        "Artifact - Main DPS - Emblem of Severed Fate",
+        "Artifact - Main DPS - Night of the Sky's Unveiling",
+        "Artifact - Main DPS - Gilded Dreams",
+        "Artifact - Main DPS - A Day Carved From Rising Winds"
+      ],
+      "excluded": [
+        "Artifact - Reaction DPS - Flower of Paradise Lost",
+        "Artifact - Reaction DPS - Deepwood Memories",
+        "Artifact - Reaction DPS - Silken Moon's Serenade",
+        "Artifact - Reaction DPS - Gilded Dreams",
+        "Artifact - Reaction DPS - 2PC EM Combinations"
+      ],
+      "answer_items": ["Emblem of Severed Fate"]
+    },
+    {
+      "id": "role-furina-support",
+      "category": "role",
+      "question": "furina support build",
+      "expected_status": "ok",
+      "character": "Furina",
+      "relevant": [
+        "Weapon ranking",
+        "Artifact - General - Golden Troupe",
+        "Artifact - General - Tenacity of the Millelith",
+        "Main stats"
+      ],
+      "answer_items": ["Golden Troupe"]
+    },
+    {
+      "id": "role-nahida-main-dps",
+      "category": "role_gate",
+      "question": "nahida main dps",
+      "expected_status": "constraint_not_met",
+      "character": "Nahida"
+    },
+    {
+      "id": "role-mavuika-healer",
+      "category": "role_gate",
+      "question": "mavuika healer bisa ga?",
+      "expected_status": "constraint_not_met",
+      "character": "Mavuika"
+    },
+    {
+      "id": "team-raiden-lunar",
+      "category": "team",
+      "question": "raiden tim lunar senjata apa",
+      "expected_status": "ok",
+      "character": "Raiden Shogun",
+      "relevant": ["Weapon ranking - Lunar Team"],
+      "excluded": ["Weapon ranking - Durincole Team"],
+      "answer_items": ["Engulfing Lightning"]
+    },
+    {
+      "id": "team-arlecchino-overload",
+      "category": "team",
+      "question": "arlecchino tim overload senjata apa",
+      "expected_status": "ok",
+      "character": "Arlecchino",
+      "relevant": ["Weapon ranking - Overload"],
+      "excluded": ["Weapon ranking - Vape"]
+    },
+    {
+      "id": "team-mavuika-melt",
+      "category": "team",
+      "question": "mavuika melt pakai senjata apa",
+      "expected_status": "ok",
+      "character": "Mavuika",
+      "relevant": ["Weapon ranking - Melt"],
+      "excluded": ["Weapon ranking - Overload"]
+    },
+    {
+      "id": "condition-nahida-deepwood-covered",
+      "category": "condition",
+      "question": "nahida pakai artifact apa kalau teman sudah pakai deepwood",
+      "expected_status": "ok",
+      "character": "Nahida",
+      "relevant": ["Artifact - General - Instructor"],
+      "answer_items": ["Instructor"]
+    },
+    {
+      "id": "condition-raiden-sole-electro",
+      "category": "condition",
+      "question": "raiden satu-satunya electro di tim, artifact apa?",
+      "expected_status": "ok",
+      "character": "Raiden Shogun",
+      "relevant": ["Artifact - Reaction DPS - Gilded Dreams"],
+      "answer_items": ["Gilded Dreams"]
+    },
+    {
+      "id": "condition-raiden-hyperbloom-deepwood",
+      "category": "condition",
+      "question": "raiden hyperbloom artifact apa kalau deepwood sudah dipegang teman",
+      "expected_status": "ok",
+      "character": "Raiden Shogun",
+      "relevant": ["Artifact - Reaction DPS - Flower of Paradise Lost"],
+      "answer_items": ["Flower of Paradise Lost"]
+    },
+    {
+      "id": "condition-gaming-vape",
+      "category": "condition",
+      "question": "gaming tim vape artifact apa",
+      "expected_status": "ok",
+      "character": "Gaming",
+      "relevant": ["Artifact - General - Crimson Witch of Flames"],
+      "answer_items": ["Crimson Witch of Flames"]
+    },
+    {
+      "id": "condition-neuvillette-lunar",
+      "category": "condition",
+      "question": "neuvillette tim lunar artifact apa",
+      "expected_status": "ok",
+      "character": "Neuvillette",
+      "relevant": ["Artifact - General - Night of the Sky's Unveiling"],
+      "answer_items": ["Night of the Sky's Unveiling"]
+    },
+    {
+      "id": "condition-yae-f2p",
+      "category": "condition",
+      "question": "senjata f2p buat yae miko",
+      "expected_status": "ok",
+      "character": "Yae Miko",
+      "relevant": ["Weapon ranking", "Weapon overview"]
+    },
+    {
+      "id": "condition-mualani-sacrificial-jade",
+      "category": "condition",
+      "question": "mualani pakai sacrificial jade, artifact apa?",
+      "expected_status": "ok",
+      "character": "Mualani",
+      "relevant": ["Artifact - General - Heart of Depth"],
+      "answer_items": ["Heart of Depth"]
+    },
+    {
+      "id": "item-raiden-gilded",
+      "category": "item",
+      "question": "raiden boleh pakai gilded dreams?",
+      "expected_status": "ok",
+      "character": "Raiden Shogun",
+      "relevant": ["Artifact - Main DPS - Gilded Dreams", "Artifact - Reaction DPS - Gilded Dreams"],
+      "answer_items": ["Gilded Dreams"]
+    },
+    {
+      "id": "item-gaming-marechaussee",
+      "category": "item",
+      "question": "gaming bisa pakai marechaussee?",
+      "expected_status": "ok",
+      "character": "Gaming",
+      "relevant": ["Artifact - General - Marechaussee Hunter"],
+      "answer_items": ["Marechaussee Hunter"]
+    },
+    {
+      "id": "name-arlecchino-typo",
+      "category": "name",
+      "question": "arlechino artifact apa",
+      "expected_status": "ok",
+      "character": "Arlecchino",
+      "relevant": [
+        "Artifact - General - Fragment of Harmonic Whimsy",
+        "Artifact - General - Gladiator's Finale",
+        "Artifact - General - 2PC Combinations"
+      ]
+    },
+    {
+      "id": "name-raiden-alias",
+      "category": "name",
+      "question": "ei senjata apa",
+      "expected_status": "ok",
+      "character": "Raiden Shogun",
+      "relevant": ["Weapon overview", "Weapon ranking - Durincole Team", "Weapon ranking - Lunar Team"]
+    },
+    {
+      "id": "gate-out-of-scope",
+      "category": "gate",
+      "question": "hitung damage raiden pakai engulfing",
+      "expected_status": "out_of_scope"
+    },
+    {
+      "id": "gate-no-character",
+      "category": "gate",
+      "question": "artifact apa yang bagus?",
+      "expected_status": "needs_clarification"
+    },
+    {
+      "id": "gate-unknown-character",
+      "category": "gate",
+      "question": "build naruto dong",
+      "expected_status": "invalid_character"
+    },
+    {
+      "id": "gate-no-guide",
+      "category": "gate",
+      "question": "build kaeya",
+      "expected_status": "data_unavailable"
+    }
+  ]
+}
